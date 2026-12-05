@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** complete
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-05T12:37:52.172Z
+- **Última sincronización:** 2026-12-05T12:41:10.321Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-05T12:41:10.322Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #24 (bugs menores 3–6) fusionado en main como be81d5c con el sí del dueño; despliegue de Cloudflare Pages en success. Sin nota de novedades.
+- **Verificación:** npm test 1163/1163; npm run lint; tsc -b; npm run build
+- **Siguiente:** Orquestrador: QA en producción del PR #24
+
 
 ### 2026-12-05T12:37:52.173Z | claude-code | CLAIM
 - **Estado:** active
