@@ -4,7 +4,7 @@ import { sqliteD1 } from '../../../pruebas-v2/d1'
 import { plan } from '../../../pruebas-v2/fixtures'
 import type { Contexto } from '../../../shared/v2/contratos'
 import { aplicar } from './datos'
-import { rutaDeBiblioteca } from './bibliotecaApi'
+import { leerRango, rutaDeBiblioteca } from './bibliotecaApi'
 import type { EntornoV2 } from './seguridad'
 
 const ORIGEN = 'https://santiago-fitness-method.pages.dev/x'
@@ -35,16 +35,26 @@ function fakeR2() {
     async delete(clave: string) {
       objetos.delete(clave)
     },
-    // Como R2: con `range` (cabeceras de la petición) devuelve sólo el tramo y `range`.
-    async get(clave: string, o2?: { range?: Headers }) {
+    async head(clave: string) {
+      const o = objetos.get(clave)
+      return o ? { size: o.bytes.byteLength, httpMetadata: { contentType: o.contentType } } : null
+    },
+    // Como R2: con `range` devuelve sólo el tramo, y lanza si el tramo no cabe
+    // (que es lo que daba el 500 de antes).
+    async get(clave: string, o2?: { range?: { offset: number; length: number } }) {
       const o = objetos.get(clave)
       if (!o) return null
       const size = o.bytes.byteLength
-      const m = /^bytes=(\d+)-(\d*)$/.exec(o2?.range?.get('Range') ?? '')
-      if (!m) return { body: o.bytes, size, httpMetadata: { contentType: o.contentType } }
-      const offset = Number(m[1])
-      const fin = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1)
-      return { body: o.bytes.slice(offset, fin + 1), size, range: { offset, length: fin - offset + 1 }, httpMetadata: { contentType: o.contentType } }
+      const rango = o2?.range
+      if (!rango) return { body: o.bytes, size, httpMetadata: { contentType: o.contentType } }
+      if (rango.offset >= size || rango.length <= 0 || rango.offset + rango.length > size)
+        throw new Error('get: The requested range is not satisfiable (10039)')
+      return {
+        body: o.bytes.slice(rango.offset, rango.offset + rango.length),
+        size,
+        range: rango,
+        httpMetadata: { contentType: o.contentType },
+      }
     },
   }
 }
@@ -288,6 +298,51 @@ describe('animación (GIF) del ejercicio', () => {
     expect(new Uint8Array(await r.arrayBuffer())).toEqual(MP4.slice(0, 2))
   })
 
+  const pedirRango = (id: string, rango: string) =>
+    rutaDeBiblioteca(
+      new Request(ORIGEN + `/biblioteca/${id}/animacion`, { headers: { Range: rango } }),
+      env, ctx('cliente'), `/biblioteca/${id}/animacion`,
+    )
+
+  it('responde 416 con Content-Range bytes */tamaño a un rango que empieza fuera del vídeo', async () => {
+    const id = await crear()
+    await pedir('coach', 'PUT', `/biblioteca/${id}/animacion`, MP4)
+    for (const rango of ['bytes=9999999-', `bytes=${MP4.byteLength}-`, 'bytes=-0']) {
+      const r = (await pedirRango(id, rango))!
+      expect(r.status, rango).toBe(416)
+      expect(r.headers.get('Content-Range'), rango).toBe(`bytes */${MP4.byteLength}`)
+    }
+  })
+
+  it('con varios tramos o un rango ilegible sirve el vídeo entero (200)', async () => {
+    const id = await crear()
+    await pedir('coach', 'PUT', `/biblioteca/${id}/animacion`, MP4)
+    for (const rango of ['bytes=0-1, 4-7', 'bytes=5-2', 'items=0-1', 'bytes=-']) {
+      const r = (await pedirRango(id, rango))!
+      expect(r.status, rango).toBe(200)
+      expect(r.headers.get('Content-Range'), rango).toBeNull()
+      expect(new Uint8Array(await r.arrayBuffer()), rango).toEqual(MP4)
+    }
+  })
+
+  it('recorta el final que se pasa del tamaño y atiende sufijos', async () => {
+    const id = await crear()
+    await pedir('coach', 'PUT', `/biblioteca/${id}/animacion`, MP4)
+    const largo = (await pedirRango(id, 'bytes=16-9999'))!
+    expect(largo.status).toBe(206)
+    expect(largo.headers.get('Content-Range')).toBe(`bytes 16-19/${MP4.byteLength}`)
+    expect(largo.headers.get('Content-Length')).toBe('4')
+    const sufijo = (await pedirRango(id, 'bytes=-4'))!
+    expect(sufijo.status).toBe(206)
+    expect(sufijo.headers.get('Content-Range')).toBe(`bytes 16-19/${MP4.byteLength}`)
+    expect(new Uint8Array(await sufijo.arrayBuffer())).toEqual(MP4.slice(16))
+  })
+
+  it('un rango sobre una animación que no existe da 404, no 500', async () => {
+    const id = await crear()
+    expect((await pedirRango(id, 'bytes=0-1'))!.status).toBe(404)
+  })
+
   it('sustituir un GIF por un MP4 borra el GIF de R2, y quitar la animación borra la clave guardada', async () => {
     const id = await crear()
     await pedir('coach', 'PUT', `/biblioteca/${id}/animacion`, GIF)
@@ -304,5 +359,23 @@ describe('animación (GIF) del ejercicio', () => {
     await pedir('coach', 'PUT', `/biblioteca/${id}/animacion`, GIF)
     const despues = (await pedir('cliente', 'GET', '/biblioteca'))!.headers.get('ETag')
     expect(despues).not.toBe(antes)
+  })
+})
+
+describe('leerRango', () => {
+  it('lee un tramo, un tramo abierto y un sufijo', () => {
+    expect(leerRango('bytes=0-1', 20)).toEqual({ inicio: 0, fin: 1 })
+    expect(leerRango('bytes=5-', 20)).toEqual({ inicio: 5, fin: 19 })
+    expect(leerRango('bytes=-30', 20)).toEqual({ inicio: 0, fin: 19 })
+  })
+  it('marca insatisfacible lo que empieza en o tras el final', () => {
+    expect(leerRango('bytes=20-', 20)).toBe('insatisfacible')
+    expect(leerRango('bytes=-5', 0)).toBe('insatisfacible')
+  })
+  it('ignora (null) varios tramos, otras unidades y rangos al revés', () => {
+    expect(leerRango('bytes=0-1,3-4', 20)).toBeNull()
+    expect(leerRango('items=0-1', 20)).toBeNull()
+    expect(leerRango('bytes=9-3', 20)).toBeNull()
+    expect(leerRango('bytes=abc', 20)).toBeNull()
   })
 })

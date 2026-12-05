@@ -237,6 +237,15 @@ assert.ok(conGif.ejercicios.some((x) => x.id === ejId && x.tieneAnimacion && x.t
 const gifCliente = await codigo(await pedir(`/api/v2/biblioteca/${ejId}/animacion`, cliente), 200, "GIF llega al cliente");
 assert.equal(gifCliente.headers.get("content-type"), "image/gif");
 checks += 2;
+// Rangos contra el R2 real de wrangler: un tramo da 206, uno fuera del objeto 416
+// (antes 500) y varios tramos, el objeto entero.
+const tramo = await codigo(await pedir(`/api/v2/biblioteca/${ejId}/animacion`, { ...cliente, Range: "bytes=0-1" }), 206, "Rango 0-1 da 206");
+assert.equal(tramo.headers.get("content-range"), `bytes 0-1/${gifQA.byteLength}`);
+const fuera = await codigo(await pedir(`/api/v2/biblioteca/${ejId}/animacion`, { ...cliente, Range: "bytes=9999999-" }), 416, "Rango fuera del objeto da 416");
+assert.equal(fuera.headers.get("content-range"), `bytes */${gifQA.byteLength}`);
+const varios = await codigo(await pedir(`/api/v2/biblioteca/${ejId}/animacion`, { ...cliente, Range: "bytes=0-1, 4-7" }), 200, "Varios tramos dan el objeto entero");
+assert.equal((await varios.arrayBuffer()).byteLength, gifQA.byteLength);
+checks += 3;
 await codigo(await pedir(`/api/v2/biblioteca/${ejId}/animacion`, cliente, undefined, "DELETE"), 403, "Cliente no borra animaciones");
 await codigo(await pedir(`${cbase}/biblioteca/${ejId}/animacion`, coach, undefined, "DELETE"), 200, "Coach quita el GIF");
 await codigo(await pedir(`/api/v2/biblioteca/${ejId}/animacion`, cliente), 404, "Sin GIF tras quitarlo");
