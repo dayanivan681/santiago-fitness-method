@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** complete
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-05T19:53:15.953Z
+- **Última sincronización:** 2026-12-05T20:10:26.446Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-05T20:10:26.446Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Rediseño del boceto en la app real, solo en staging
+- **Cambios:** Rediseño aplicado en la rama claude/rediseno-demo, PR #25 sin fusionar. Vista previa de Cloudflare Pages con [env.preview] (staging). Main solo recibe este cierre de turno: sin código, migraciones ni novedades.
+- **Verificación:** npm test (1167); npm run lint; npm run build; tsc -b
+- **Siguiente:** Revisión del dueño en staging. Fusionar el PR #25 y la nota de novedades solo con su sí explícito.
+
 
 ### 2026-12-05T19:53:15.954Z | claude-code | CLAIM
 - **Estado:** active
