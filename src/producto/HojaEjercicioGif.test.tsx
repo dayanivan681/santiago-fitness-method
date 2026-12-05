@@ -129,9 +129,12 @@ it('un MP4 largo sigue pasando por el recorte a GIF', async () => {
   expect(within(f).queryByLabelText('Animación elegida')).toBeNull()
 })
 
-it('un MP4 corto de más de 5 MB pide recortarlo', async () => {
+// Repaso de bugs del 4 de diciembre, bug 2: daba «Recórtalo o súbelo más
+// corto» y no abría el recorte, así que el coach no tenía salida.
+it('un MP4 corto de más de 5 MB pasa por el recorte a GIF, sin error', async () => {
   mp4Leido.duracion = 3
   const f = await nuevoConGif(new ServicioCoach(true), mp4(5 * 1024 * 1024 + 1))
-  expect(await within(f).findByText('El vídeo pesa más de 5 MB. Recórtalo o súbelo más corto.')).toBeInTheDocument()
+  expect(await within(f).findByText('Recorte del vídeo')).toBeInTheDocument()
   expect(within(f).queryByLabelText('Animación elegida')).toBeNull()
+  expect(within(f).queryByText(/pesa más de 5 MB/)).toBeNull()
 })
