@@ -226,12 +226,18 @@ export function FilaSerie({
   const [aviso, setAviso] = useState<{ peso: number; reps: number; campo: 'peso' | 'reps'; texto: string } | null>(null)
   const avisoVigente = aviso && aviso.peso === peso && aviso.reps === reps ? aviso.texto : ''
   const conUnidad = (valor: number) => `${valor} lb${porLado ? '/lado' : ''}`
-  async function guardar(confirmado = false) {
+  /**
+   * `deCampo` trae lo que muestra un campo que se cierra con Enter: en ese mismo
+   * evento el blur aún no ha llegado al estado, y `reps` sería el último número
+   * intermedio («10» → «1» → «» guardaba 1 rep; bugs del 4 de diciembre).
+   */
+  async function guardar(confirmado = false, deCampo: { readonly reps?: number } = {}) {
     if (guardandoRef.current) return
     // Se normaliza aquí y no sólo al salir del campo: con Enter se guarda antes
     // de que el redondeo del blur llegue al estado.
+    const repsVistas = deCampo.reps ?? reps
     const pesoFinal = Math.max(0, redondear(peso))
-    const repsFinal = Math.max(1, Math.round(reps))
+    const repsFinal = Math.max(1, Math.round(repsVistas))
     const pesoAnterior = registrada?.pesoRegistradoLb ?? pesoDePartida
     const anomaliaPeso = anomaliaDePeso(pesoFinal, { partida: pesoAnterior, porLado })
     const anomaliaReps = anomaliaDeReps(repsFinal, repMax)
@@ -248,7 +254,7 @@ export function FilaSerie({
       setError('')
       setAviso({
         peso,
-        reps,
+        reps: repsVistas,
         campo: anomaliaPeso ? 'peso' : 'reps',
         texto: anomaliaPeso
           ? pesoAnterior > 0
@@ -543,7 +549,7 @@ export function FilaSerie({
                 cambiarReps((r) => Math.max(1, Math.round(r)))
                 setEditandoReps(false)
               }}
-              onEnter={() => void guardar()}
+              onEnter={(valor) => void guardar(false, { reps: valor })}
             />
           ) : (
             <div className="paso">
@@ -688,7 +694,8 @@ function EntradaNumero({
   readonly enterKeyHint: 'next' | 'done'
   readonly onCambiar: (valor: number) => void
   readonly onCerrar: () => void
-  readonly onEnter: () => void
+  /** Recibe el número que el campo deja al cerrarse, no el último tecleado. */
+  readonly onEnter: (valor: number) => void
 }) {
   const [texto, setTexto] = useState(() => String(valor))
   const campo = useRef<HTMLInputElement>(null)
@@ -731,8 +738,10 @@ function EntradaNumero({
       onKeyDown={(e) => {
         if (e.key !== 'Enter') return
         e.preventDefault()
+        // Lo mismo que aplica el blur: vacío o «.» vuelven al valor de entrada.
+        const final = leerNumero(texto) ?? inicial.current
         e.currentTarget.blur()
-        onEnter()
+        onEnter(final)
       }}
     />
   )
