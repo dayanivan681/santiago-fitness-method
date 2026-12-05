@@ -37,6 +37,16 @@ const abrirPeso = async () => {
   await userEvent.click(screen.getByRole('button', { name: `Peso de la ${etiqueta}` }))
   return screen.getByRole('textbox', { name: `Peso de la ${etiqueta}` }) as HTMLInputElement
 }
+/**
+ * Pone el cursor al final, como quien toca detrás del número. Antes espera el
+ * cuadro en que el campo vuelve a seleccionarse entero (lo hace por iOS): si
+ * ese cuadro llegaba entre colocar el cursor y teclear, con la suite cargada,
+ * Retroceso borraba todo el número y la prueba fallaba de vez en cuando.
+ */
+async function cursorAlFinal(campo: HTMLInputElement) {
+  await new Promise<void>((listo) => requestAnimationFrame(() => listo()))
+  campo.setSelectionRange(campo.value.length, campo.value.length)
+}
 const guardar = () => userEvent.click(screen.getByRole('button', { name: `Guardar la ${etiqueta}` }))
 
 it('al abrir el peso queda todo seleccionado: lo que se escribe lo sustituye', async () => {
@@ -175,7 +185,7 @@ it('borrar las reps cifra a cifra y pulsar Enter guarda las de antes, no la cifr
   await dejarReps('10')
 
   const campo = await abrirReps()
-  campo.setSelectionRange(campo.value.length, campo.value.length)
+  await cursorAlFinal(campo)
   await userEvent.keyboard('{Backspace}')
   expect(campo.value).toBe('1')
   await userEvent.keyboard('{Backspace}')
@@ -191,7 +201,7 @@ it('Enter guarda exactamente las reps que muestra el campo', async () => {
   await dejarReps('10')
 
   const campo = await abrirReps()
-  campo.setSelectionRange(campo.value.length, campo.value.length)
+  await cursorAlFinal(campo)
   await userEvent.keyboard('{Backspace}')
   expect(campo.value).toBe('1')
   await userEvent.keyboard('{Enter}')
@@ -205,7 +215,7 @@ it('el aviso de reps se evalúa con el valor que queda, no con el último teclea
 
   // «100» llega a ser el estado (sería un aviso); vaciar el campo de golpe no.
   const campo = await abrirReps()
-  campo.setSelectionRange(campo.value.length, campo.value.length)
+  await cursorAlFinal(campo)
   await userEvent.keyboard('0')
   expect(campo.value).toBe('100')
   await userEvent.clear(campo)
@@ -218,7 +228,7 @@ it('el aviso de reps se evalúa con el valor que queda, no con el último teclea
 it('vaciar el peso y pulsar Enter devuelve el peso de antes y pasa a las reps', async () => {
   const onGuardar = montar(135, 12)
   const peso = await abrirPeso()
-  peso.setSelectionRange(peso.value.length, peso.value.length)
+  await cursorAlFinal(peso)
   await userEvent.keyboard('{Backspace}{Backspace}')
   expect(peso.value).toBe('1')
   await userEvent.keyboard('{Backspace}{Enter}')

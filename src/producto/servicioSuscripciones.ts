@@ -20,7 +20,8 @@ function suscripcionDemo(clienteId: string, indice: number): ResumenSuscripcion 
     { estadoStripe: "past_due", periodoFin: ahora() - 2 * DIA, acceso: { estado: "gracia", puedeEntrenar: true, graciaHasta: ahora() + 5 * DIA } },
     { estadoStripe: null, periodoFin: null, acceso: { estado: "sin_suscripcion", puedeEntrenar: false } },
   ];
-  return { ...base, ...ejemplos[indice % ejemplos.length] };
+  // Módulo positivo: un id que acaba en 0 daba el índice -1, y sin `acceso` se rompía el panel.
+  return { ...base, ...ejemplos[((indice % ejemplos.length) + ejemplos.length) % ejemplos.length] };
 }
 
 /**
