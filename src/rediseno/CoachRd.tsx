@@ -41,6 +41,13 @@ function situacionDe(c: Cliente, ahora = new Date()): Situacion {
   return hechas >= esperadasAHoy(frecuencia(c), ahora) ? "alDia" : "vaTarde";
 }
 
+/** Primero quien necesita atención (va tarde, sin publicar) y después el resto, sin perder el orden. */
+const PRIORIDAD: Record<Situacion, number> = { vaTarde: 0, sinPublicar: 1, alDia: 2 };
+function porAtencion(clientes: readonly Cliente[]): Cliente[] {
+  return clientes.map((c, i) => ({ c, i, p: PRIORIDAD[situacionDe(c)] }))
+    .sort((a, b) => a.p - b.p || a.i - b.i).map((x) => x.c);
+}
+
 function necesitaRevision(c: Cliente): boolean {
   return c.plan.estado !== "publicado" || !c.plan.revisado || !c.plan.dias.length ||
     c.plan.dias.some((d) => !sesionCompleta(d.slots));
@@ -200,7 +207,7 @@ export function HoyCoachRd({ clientes, borradores, base, listo, servicio }: Prop
               <Link className="rd-enlace" to={`${base}/clientes`}>Ver todos</Link>
             </div>
             <div className="rd-lista">
-              {clientes.slice(0, 3).map((c) => {
+              {porAtencion(clientes).slice(0, 3).map((c) => {
                 const situacion = situacionDe(c);
                 const f = frecuencia(c);
                 const semana = c.actividad?.semana ?? 0;

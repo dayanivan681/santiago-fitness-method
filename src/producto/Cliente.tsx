@@ -134,7 +134,7 @@ function ContenidoCliente({
             <Link data-tour="volver-coach" data-tour-action="volver-coach" to={volver ?? "/admin"}>Volver al Coach</Link>
           </aside>
         )}
-        {!entrenando && <header className={`sfm-client-header sfm-rd-cabecera${enHoy ? " sfm-rd-cabecera--textura" : ""}`}>
+        {!entrenando && <header className={`sfm-client-header sfm-rd-cabecera${enHoy || resto.startsWith("/biblioteca") ? " sfm-rd-cabecera--textura" : ""}`}>
           <div>
             <p className="sfm-client-wordmark">SANTIAGO FM</p>
             <h1>{titulo}</h1>

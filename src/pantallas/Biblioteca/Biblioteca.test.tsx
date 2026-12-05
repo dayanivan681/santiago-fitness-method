@@ -206,3 +206,30 @@ describe('buscar con filtros', () => {
     expect(screen.queryByText(/curl/i)).not.toBeInTheDocument()
   })
 })
+
+describe('etiquetas de músculo y miniaturas', () => {
+  test('cada fila lleva el músculo escrito, no solo el color, y una miniatura diferida', async () => {
+    await abrir()
+    const fila = await screen.findByRole('button', { name: (t) => t.startsWith('Sentadilla con barra') })
+    const etiqueta = fila.querySelector('.rd-musculo')!
+    expect(etiqueta).toHaveTextContent('Cuádriceps')
+    expect(etiqueta).toHaveClass('rd-musculo--piernas')
+    const miniatura = fila.querySelector('img.fila__miniatura')!
+    expect(miniatura).toHaveAttribute('loading', 'lazy')
+  })
+
+  test('sin foto usa el GIF de la app, y si tampoco carga, un marcador con el tono del músculo', async () => {
+    const { fireEvent } = await import('@testing-library/react')
+    await abrir()
+    const fila = await screen.findByRole('button', { name: (t) => t.startsWith('Sentadilla con barra') })
+    let miniatura = fila.querySelector('img.fila__miniatura')!
+    if (!/animaciones/.test(miniatura.getAttribute('src')!)) {
+      fireEvent.error(miniatura)
+      miniatura = fila.querySelector('img.fila__miniatura')!
+    }
+    expect(miniatura.getAttribute('src')).toMatch(/\/ejercicios\/animaciones\/sentadilla-barra\.gif/)
+    fireEvent.error(miniatura)
+    expect(fila.querySelector('img')).toBeNull()
+    expect(fila.querySelector('.fila__marcador')).toHaveClass('rd-musculo--piernas')
+  })
+})

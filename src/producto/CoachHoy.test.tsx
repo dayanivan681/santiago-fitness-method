@@ -58,3 +58,12 @@ it("la actividad de la semana resume las sesiones registradas por día", async (
   const actividad = await screen.findByRole("region", { name: "Actividad de la semana" });
   expect(within(actividad).getByRole("img", { name: /^Sesiones por día: L \d/ })).toBeInTheDocument();
 });
+
+it("Tus clientes enseña primero a quien necesita atención (va tarde o sin publicar)", async () => {
+  renderHoy();
+  const seccion = await screen.findByRole("region", { name: "Tus clientes" });
+  const filas = within(seccion).getAllByRole("link").filter((l) => l.textContent !== "Ver todos");
+  const alDia = filas.map((l) => /Al día/.test(l.textContent ?? ""));
+  expect(alDia).toEqual([...alDia].sort((a, b) => Number(a) - Number(b)));
+  expect(alDia[0]).toBe(false);
+});

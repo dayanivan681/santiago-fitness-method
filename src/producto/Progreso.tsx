@@ -21,6 +21,7 @@ import { ETIQUETA_CARGA, etiquetaCarga } from "../dominio/etiquetas";
 import { Importaciones } from "./Importaciones";
 import { PantallaRd } from "../rediseno/ui";
 import { ResumenProgresoRd } from "../rediseno/ProgresoRd";
+import { resumirSesion } from "../logica/resumenSesion";
 import { numero } from "../rediseno/formato";
 export function ProgresoCliente({
   repo,
@@ -122,6 +123,7 @@ export function ProgresoCliente({
             <ListaSesiones
               sesiones={datos.sesiones}
               obtenerSeries={(id) => repo.listarSeriesDeSesion(id)}
+              limite={3}
             />
           )}
         </>
@@ -316,31 +318,22 @@ function ProgresoPorEjercicioCoach({ sesiones, series }: { sesiones: Sesion[]; s
   </>;
 }
 
-/** Series de trabajo, minutos y lo completa que quedó cada sesión, como en el boceto. */
-function resumirSesion(sesion: Sesion, series: readonly SerieRegistrada[]) {
-  const hechas = series.filter((s) => !s.esCalentamiento).length;
-  const objetivo = sesion.prescripcion?.slots.reduce((n, s) => n + s.seriesObjetivo, 0) ?? 0;
-  const instantes = series.map((s) => (s.instante ? Date.parse(s.instante) : NaN)).filter(Number.isFinite).sort((a, b) => a - b);
-  const minutos = instantes.length >= 2 ? Math.round((instantes[instantes.length - 1]! - instantes[0]!) / 60000) : 0;
-  return {
-    hechas,
-    // Sin duración fiable no se inventan minutos.
-    minutos: minutos >= 5 && minutos <= 240 ? minutos : null,
-    porcentaje: objetivo ? Math.min(100, Math.round((hechas / objetivo) * 100)) : 100,
-  };
-}
-
-function ListaSesiones({
+export function ListaSesiones({
   sesiones,
   obtenerSeries,
   resumen = true,
+  limite,
 }: {
   sesiones: Sesion[];
   obtenerSeries: (id: string) => Promise<SerieRegistrada[]>;
+  /** Cuántas sesiones enseñar antes de «Ver todo». Sin límite, todas. */
+  limite?: number;
   /** Series, minutos y «Completa». Fuera cuando las series son de un solo ejercicio. */
   resumen?: boolean;
 }) {
   const { ejercicios } = useBiblioteca();
+  const [todas, setTodas] = useState(false);
+  const recortar = limite !== undefined && !todas && sesiones.length > limite;
   const [seriesPorSesion, setSeriesPorSesion] = useState<ReadonlyMap<string, SerieRegistrada[]>>(new Map());
   const claves = sesiones.map((s) => `${s.id}:${s.completadaEn ?? ""}`).join("|");
   useEffect(() => {
@@ -369,6 +362,7 @@ function ListaSesiones({
         <div className="sfm-list">
           {[...sesiones]
             .sort((a, b) => b.fecha.localeCompare(a.fecha))
+            .slice(0, recortar ? limite : undefined)
             .map((s) => (
               <button
                 data-tour="sesion-historial" className="sfm-row sfm-history-row"
@@ -409,6 +403,11 @@ function ListaSesiones({
                 })()}
               </button>
             ))}
+          {limite !== undefined && sesiones.length > limite && (
+            <button className="sfm-text-button rd-ver-todo" onClick={() => setTodas(!todas)}>
+              {todas ? "Ver menos" : `Ver todo (${sesiones.length})`}
+            </button>
+          )}
         </div>
       )}
       {detalle && (

@@ -4,6 +4,8 @@ import type { Repositorio } from "../datos/repositorio";
 import { aPesoRegistradoLb } from "../dominio/carga";
 import type { Sesion } from "../dominio/tipos";
 import { segunCantidad } from "../logica/plural";
+import { sesionCompleta } from "../logica/resumenSesion";
+import { useLiveQuery } from "../nube/eventos";
 import { escalaDe, puntosDeProgreso, resumenDeProgreso, type PuntoProgreso } from "../logica/progresoGrafica";
 import { numero } from "./formato";
 import { isoLocal } from "./fechas";
@@ -53,8 +55,15 @@ export function ResumenProgresoRd({
   sesiones: readonly Sesion[];
   inicio?: string;
 }) {
-  const { datos, elegirEjercicio } = useHistorial(repo);
+  const { datos, elegirEjercicio } = useHistorial(repo, undefined, "principal");
   const completas = sesiones.filter((s) => s.completadaEn).length;
+  // «Completas» sólo cuenta las sesiones con todas sus series: una al 88 % no.
+  const claves = sesiones.map((s) => `${s.id}:${s.completadaEn ?? ""}`).join("|");
+  const llenas = useLiveQuery(async () => {
+    const terminadas = sesiones.filter((s) => s.completadaEn);
+    const series = await Promise.all(terminadas.map((s) => repo.listarSeriesDeSesion(s.id)));
+    return terminadas.filter((s, i) => sesionCompleta(s, series[i]!)).length;
+  }, [repo, claves]);
   const racha = semanasSeguidas(sesiones);
   const delMes = sesionesDelMes(sesiones);
 
@@ -82,7 +91,7 @@ export function ResumenProgresoRd({
   const logros = [
     racha > 0 && { imagen: "insignia-racha", valor: segunCantidad(racha, "1 semana seguida", `${racha} semanas seguidas`), etiqueta: "Racha" },
     pesoMejor !== undefined && ejercicio && { imagen: "insignia-record", valor: `${numero(pesoMejor)} ${unidad}`, etiqueta: `Récord en ${ejercicio.nombre}` },
-    completas > 0 && { imagen: "insignia-completa", valor: segunCantidad(completas, "1 sesión", `${completas} sesiones`), etiqueta: "Completas" },
+    !!llenas && { imagen: "insignia-completa", valor: segunCantidad(llenas, "1 sesión", `${llenas} sesiones`), etiqueta: "Completas" },
   ].filter((l): l is { imagen: string; valor: string; etiqueta: string } => Boolean(l));
 
   return (

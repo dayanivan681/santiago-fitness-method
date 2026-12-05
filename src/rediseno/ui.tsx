@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import "./rediseno.css";
 import type { Situacion } from "./situacion";
+import type { Musculo } from "../dominio/tipos";
+import { NOMBRE_MUSCULO } from "../dominio/etiquetas";
+import { GRUPO_DE_MUSCULO } from "./musculos";
 
 /** Contenedor de toda pantalla del rediseño: sólo aquí aplica `rediseno.css`. */
 export function PantallaRd({ children, etiqueta }: { children: ReactNode; etiqueta?: string }) {
@@ -81,5 +84,15 @@ export function IconoRd({ nombre, size = 22 }: { nombre: keyof typeof TRAZOS | "
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {TRAZOS[nombre]}
     </svg>
+  );
+}
+
+/** Etiqueta de color del músculo: el tono ayuda a ojear, el nombre es el dato. */
+export function EtiquetaMusculo({ musculo }: { musculo: Musculo }) {
+  return (
+    <span className={`rd-musculo rd-musculo--${GRUPO_DE_MUSCULO[musculo]}`}>
+      <span className="rd-musculo__punto" aria-hidden="true" />
+      {NOMBRE_MUSCULO[musculo]}
+    </span>
   );
 }

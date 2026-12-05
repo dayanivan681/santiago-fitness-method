@@ -106,3 +106,34 @@ export function ejercicioMasReciente(
   return series.reduce<(typeof series)[number] | undefined>((mejor, x) => (!mejor || clave(x) > clave(mejor) ? x : mejor), undefined)
     ?.ejercicioId
 }
+
+/**
+ * Con qué ejercicio abre Progreso: el principal del programa que más ha
+ * progresado. «Principal» es el primero de cada día (el básico con el que se
+ * abre la sesión); entre ellos gana el que más ha subido su mejor peso, en
+ * proporción a su peso de partida, con al menos dos sesiones. Empate: el del
+ * día que va antes. Si ninguno tiene dos sesiones, no hay elección.
+ */
+export function ejercicioPrincipal(
+  dias: readonly { readonly orden: number; readonly slots: readonly { readonly orden: number; readonly ejercicioId: string }[] }[],
+  historial: ReadonlyMap<string, readonly { readonly fecha: string; readonly pesoRegistradoLb: number; readonly esCalentamiento?: boolean }[]>,
+): string | undefined {
+  const candidatos = [...new Set([...dias].sort((a, b) => a.orden - b.orden)
+    .map(d => [...d.slots].sort((a, b) => a.orden - b.orden)[0]?.ejercicioId)
+    .filter((id): id is string => Boolean(id)))]
+  let elegido: string | undefined
+  let mejor = -Infinity
+  for (const id of candidatos) {
+    const porFecha = new Map<string, number>()
+    for (const s of historial.get(id) ?? []) {
+      if (s.esCalentamiento) continue
+      porFecha.set(s.fecha, Math.max(porFecha.get(s.fecha) ?? 0, s.pesoRegistradoLb))
+    }
+    const fechas = [...porFecha.keys()].sort()
+    if (fechas.length < 2) continue
+    const inicio = porFecha.get(fechas[0]!)!
+    const progreso = (porFecha.get(fechas[fechas.length - 1]!)! - inicio) / Math.max(1, inicio)
+    if (progreso > mejor) { mejor = progreso; elegido = id }
+  }
+  return elegido
+}

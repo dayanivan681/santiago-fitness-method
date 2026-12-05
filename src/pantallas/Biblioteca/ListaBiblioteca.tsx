@@ -25,8 +25,39 @@ import {
 import { HojaFiltros } from './HojaFiltros'
 import type { Ejercicio } from '../../dominio/tipos'
 import { Icono } from '../../producto/ui'
+import { EtiquetaMusculo } from '../../rediseno/ui'
+import { GRUPO_DE_MUSCULO } from '../../rediseno/musculos'
 
 const SIN_FOTO = '/ejercicios/sin-foto.svg'
+
+/**
+ * Miniatura, siempre con carga diferida: la foto fija si la hay (ligera y sin
+ * conexión), el GIF que ya tiene la app si no hay foto o no carga, y si nada
+ * carga, un marcador con el tono de su músculo en vez de un hueco gris.
+ */
+function Miniatura({ ejercicio }: { readonly ejercicio: Ejercicio }) {
+  const fuentes = [
+    ejercicio.imagen && ejercicio.imagen !== SIN_FOTO ? ejercicio.imagen : '',
+    ejercicio.animacion && ejercicio.formatoAnimacion !== 'mp4' ? ejercicio.animacion : '',
+  ].filter(Boolean)
+  const [falla, setFalla] = useState(0)
+  if (falla >= fuentes.length)
+    return (
+      <span className={`fila__miniatura fila__marcador rd-musculo--${GRUPO_DE_MUSCULO[ejercicio.musculoPrimario]}`} aria-hidden="true">
+        <Icono nombre="biblioteca" size={24} />
+      </span>
+    )
+  return (
+    <img
+      className="fila__miniatura"
+      src={fuentes[falla]}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setFalla(falla + 1)}
+    />
+  )
+}
 
 interface Props {
   readonly ejercicios: readonly Ejercicio[]
@@ -69,17 +100,12 @@ export function ListaBiblioteca({
 
   const fila = (ejercicio: Ejercicio) => (
     <button key={ejercicio.id} type="button" className="fila" onClick={() => alAbrir(ejercicio)}>
-      <img
-        className="fila__miniatura"
-        src={ejercicio.imagen || SIN_FOTO}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
+      <Miniatura ejercicio={ejercicio} />
       <span className="fila__cuerpo">
         <span className="fila__titulo">{ejercicio.nombre}</span>
         <span className="fila__detalle">
           {insignias?.(ejercicio)}
+          <EtiquetaMusculo musculo={ejercicio.musculoPrimario} />
           {etiquetaEquipo(ejercicio.equipo)}
         </span>
       </span>
@@ -158,7 +184,8 @@ export function ListaBiblioteca({
       ) : agrupar ? (
         agruparPorMusculo(visibles).map(([m, suyos]) => (
           <section key={m} aria-label={NOMBRE_MUSCULO[m]}>
-            <h2 className="biblioteca__grupo">
+            <h2 className={`biblioteca__grupo rd-musculo--${GRUPO_DE_MUSCULO[m]}`}>
+              <span className="rd-musculo__punto" aria-hidden="true" />
               {NOMBRE_MUSCULO[m]} · {suyos.length}
             </h2>
             <div className="grupo grupo--pleno">{suyos.map(fila)}</div>
