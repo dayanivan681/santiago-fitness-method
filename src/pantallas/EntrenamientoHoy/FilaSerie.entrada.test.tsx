@@ -154,3 +154,77 @@ it('con cuatro cifras o más el número se encoge para no pisar los botones − 
   expect(screen.getByRole('button', { name: `Peso de la ${etiqueta}` })).toHaveClass('valor--largo')
   expect(screen.getByRole('button', { name: `Reps de la ${etiqueta}` })).not.toHaveClass('valor--largo')
 })
+
+/**
+ * Repaso de bugs del 4 de diciembre, bug 1 (visto en producción): borrar las
+ * reps cifra a cifra y pulsar Enter guardaba el número intermedio. «10» → «1»
+ * → «» → Enter registraba 1 rep, aunque el campo volvía a mostrar 10.
+ */
+const abrirReps = async () => {
+  await userEvent.click(screen.getByRole('button', { name: `Reps de la ${etiqueta}` }))
+  return screen.getByRole('textbox', { name: `Reps de la ${etiqueta}` }) as HTMLInputElement
+}
+async function dejarReps(valor: string) {
+  await abrirReps()
+  await userEvent.keyboard(valor)
+  await userEvent.tab()
+}
+
+it('borrar las reps cifra a cifra y pulsar Enter guarda las de antes, no la cifra intermedia', async () => {
+  const onGuardar = montar(135, 12)
+  await dejarReps('10')
+
+  const campo = await abrirReps()
+  campo.setSelectionRange(campo.value.length, campo.value.length)
+  await userEvent.keyboard('{Backspace}')
+  expect(campo.value).toBe('1')
+  await userEvent.keyboard('{Backspace}')
+  expect(campo.value).toBe('')
+  await userEvent.keyboard('{Enter}')
+
+  await waitFor(() => expect(onGuardar).toHaveBeenCalledTimes(1))
+  expect(onGuardar).toHaveBeenCalledWith(expect.objectContaining({ repsRealizadas: 10 }))
+})
+
+it('Enter guarda exactamente las reps que muestra el campo', async () => {
+  const onGuardar = montar(135, 12)
+  await dejarReps('10')
+
+  const campo = await abrirReps()
+  campo.setSelectionRange(campo.value.length, campo.value.length)
+  await userEvent.keyboard('{Backspace}')
+  expect(campo.value).toBe('1')
+  await userEvent.keyboard('{Enter}')
+
+  await waitFor(() => expect(onGuardar).toHaveBeenCalledWith(expect.objectContaining({ repsRealizadas: 1 })))
+})
+
+it('el aviso de reps se evalúa con el valor que queda, no con el último tecleado', async () => {
+  const onGuardar = montar(135, 12)
+  await dejarReps('10')
+
+  // «100» llega a ser el estado (sería un aviso); vaciar el campo de golpe no.
+  const campo = await abrirReps()
+  campo.setSelectionRange(campo.value.length, campo.value.length)
+  await userEvent.keyboard('0')
+  expect(campo.value).toBe('100')
+  await userEvent.clear(campo)
+  await userEvent.keyboard('{Enter}')
+
+  await waitFor(() => expect(onGuardar).toHaveBeenCalledWith(expect.objectContaining({ repsRealizadas: 10 })))
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+it('vaciar el peso y pulsar Enter devuelve el peso de antes y pasa a las reps', async () => {
+  const onGuardar = montar(135, 12)
+  const peso = await abrirPeso()
+  peso.setSelectionRange(peso.value.length, peso.value.length)
+  await userEvent.keyboard('{Backspace}{Backspace}')
+  expect(peso.value).toBe('1')
+  await userEvent.keyboard('{Backspace}{Enter}')
+
+  expect(screen.getByRole('button', { name: `Peso de la ${etiqueta}` })).toHaveTextContent('135')
+  expect(screen.getByRole('textbox', { name: `Reps de la ${etiqueta}` })).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  await waitFor(() => expect(onGuardar).toHaveBeenCalledWith(expect.objectContaining({ pesoRegistradoLb: 135 })))
+})
