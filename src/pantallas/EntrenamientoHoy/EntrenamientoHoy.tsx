@@ -21,9 +21,9 @@ import type { Ejercicio } from '../../dominio/tipos'
 import { repositorio as repositorioPorDefecto } from '../../aplicacion/repositorio'
 import type { Repositorio } from '../../datos/repositorio'
 import type { Memoria } from '../../aplicacion/memoria'
-import { Icono } from '../../producto/ui'
 import { LETRAS_DIA, diasDeLaSemana, isoLocal } from '../../rediseno/fechas'
 import { IconoRd } from '../../rediseno/ui'
+import { numero } from '../../rediseno/formato'
 import { useLiveQuery } from '../../nube/eventos'
 import { aPesoRegistradoLb } from '../../dominio/carga'
 
@@ -130,32 +130,28 @@ export function EntrenamientoHoy({
                   const hechas = ejercicioDelDia.seriesDeHoy.length
                   const ultima = ejercicioDelDia.referencias.ultimaSesion[0]
                   const ultimaRegistrada = ultima
-                    ? Math.round(aPesoRegistradoLb(ultima.cargaTotalLb, ejercicioDelDia.ejercicio) * 10) / 10
+                    ? aPesoRegistradoLb(ultima.cargaTotalLb, ejercicioDelDia.ejercicio)
                     : undefined
                   const siguientePendiente = !terminada && hechas < ejercicioDelDia.slot.seriesObjetivo &&
                     ejerciciosDelDia.findIndex((e) => e.seriesDeHoy.length < e.slot.seriesObjetivo) === indice
                 return (
                   <li className="rd-fila" key={ejercicioDelDia.ejercicio.id}>
                     <span className="rd-paso-num rd-num">{String(indice + 1).padStart(2, '0')}</span>
-                    {/* Petición del coach: un cuadro al lado de cada ejercicio que el
-                        participante toca para ver cómo se hace, antes de empezar. */}
+                    {/* Petición del coach: tocar el ejercicio enseña cómo se hace. El boceto
+                        quita la miniatura; la fila entera abre la ficha. */}
                     <button
                       type="button"
-                      className="sfm-exercise-thumb sfm-exercise-thumb--boton"
+                      className="rd-fila-cuerpo rd-fila-boton"
                       aria-label={`Ver ${ejercicioDelDia.ejercicio.nombre}`}
                       onClick={() => setFichaDe(ejercicioDelDia.ejercicio)}
                     >
-                      <img src={ejercicioDelDia.ejercicio.imagen} alt="" loading="lazy"/>
-                      <span aria-hidden="true"><Icono nombre="abrir" size={14} /></span>
-                    </button>
-                    <span className="rd-fila-cuerpo">
                       <strong>{ejercicioDelDia.ejercicio.nombre}</strong>
                       <small className="rd-num">
-                        {prefijo}{ejercicioDelDia.slot.seriesObjetivo} series ·{' '}
-                        {ejercicioDelDia.slot.repMin}–{ejercicioDelDia.slot.repMax} reps
-                        {ultimaRegistrada !== undefined && ` · última vez ${ultimaRegistrada} lb`}
+                        {prefijo}{ejercicioDelDia.slot.seriesObjetivo} × {ejercicioDelDia.slot.repMin}–{ejercicioDelDia.slot.repMax}
+                        {ultimaRegistrada !== undefined &&
+                          ` · última vez ${numero(ultimaRegistrada)} ${ejercicioDelDia.ejercicio.tipoCarga === 'porLado' ? 'lb/lado' : 'lb'}`}
                       </small>
-                    </span>
+                    </button>
                     {hechas > 0 && (
                       <span className="rd-estado rd-estado--neutro rd-num">
                         {hechas}/{ejercicioDelDia.slot.seriesObjetivo}

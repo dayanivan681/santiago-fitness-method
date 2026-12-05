@@ -194,7 +194,8 @@
 .sfm-rd .rd-segmentos--texto button { font-family: Barlow, sans-serif; font-size: 15px; font-weight: 400; }
 .sfm-rd .rd-segmentos--texto button[aria-selected="true"] { font-weight: 600; }
 .sfm-rd .rd-sesion { margin-top: 16px; overflow: hidden; }
-.sfm-rd .rd-sesion-media { display: block; width: 100%; height: 237px; object-fit: cover; background: var(--rd-fondo); }
+/* Proporción del GIF (3:2): en pantallas anchas crece con la tarjeta y no corta la cabeza. */
+.sfm-rd .rd-sesion-media { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center top; background: var(--rd-fondo); }
 .sfm-rd .rd-sesion-cuerpo { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
 .sfm-rd .rd-sesion-cuerpo h2 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 30px; line-height: 32px; }
 .sfm-rd .rd-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -460,7 +461,31 @@
 }
 
 /* Progreso: «Cambiar» abre la lista de ejercicios sin repetir el nombre. */
-.sfm-rd .rd-cambiar { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 44px;
-  padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--rd-suave); }
+.sfm-rd .rd-cambiar { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  padding: 0 12px; border: 1px solid var(--rd-borde); border-radius: 999px; font-size: 14px; color: #f2f2f0; }
 .sfm-rd .rd-cambiar select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
-.sfm-rd .rd-cambiar:focus-within { outline: 2px solid #f2f2f0; outline-offset: 2px; border-radius: 8px; }
+.sfm-rd .rd-cambiar:focus-within { outline: 2px solid #f2f2f0; outline-offset: 2px; }
+.sfm-rd .rd-linea { display: block; }
+.sfm-rd .rd-linea text { font-family: Barlow, sans-serif; }
+
+/* Progreso · «Tu recorrido»: fecha en bloque, series y minutos, «Completa». */
+.sfm-rd-shell .sfm-history-row { min-height: 64px; gap: 14px; }
+.sfm-rd-shell .sfm-history-row .sfm-date-tile { width: 44px; display: flex; flex-direction: column; align-items: center; background: none; border: 0; }
+.sfm-rd-shell .sfm-history-row .sfm-date-tile strong { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 22px; line-height: 22px; }
+.sfm-rd-shell .sfm-history-row .sfm-date-tile small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #a5a6a8; }
+.sfm-rd-shell .sfm-history-row .sfm-row-body small { font-size: 14px; color: #a5a6a8; }
+.sfm-estado-sesion { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #a5a6a8; }
+.sfm-estado-sesion svg { width: 14px; height: 14px; }
+.sfm-estado-sesion--completa { color: #4cc38a; }
+
+/* Entrenar · cabecera del boceto: un segmento por ejercicio (hechos, actual, pendientes). */
+.rd-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sfm-rd-shell .sfm-main--client .entreno__contexto { gap: 6px; }
+.sfm-rd-shell .sfm-main--client .entreno__puntos { display: grid; grid-auto-flow: column; grid-auto-columns: 28px; gap: 4px; margin-top: 0; }
+.sfm-rd-shell .sfm-main--client .entreno__punto { width: auto; height: 4px; border-radius: 999px; background: #26282c; }
+.sfm-rd-shell .sfm-main--client .entreno__punto--hecho { background: #4cc38a; }
+.sfm-rd-shell .sfm-main--client .entreno__punto--actual { width: auto; background: #f2f2f0; }
+.sfm-rd .rd-fila-boton { flex-grow: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit;
+  font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
+.sfm-rd .rd-fila-boton strong { font-weight: 600; font-size: 16px; line-height: 22px; }
+.sfm-rd .rd-fila-boton small { font-size: 14px; line-height: 20px; color: var(--rd-suave); }

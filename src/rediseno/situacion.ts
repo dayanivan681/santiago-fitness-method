@@ -8,6 +8,8 @@ export const COLOR_SITUACION: Record<Situacion, string> = {
   sinPublicar: "#e8b23a",
 };
 
+/** «Lucía · QA aislado» → «LQ»: sólo cuentan las palabras que empiezan por letra. */
 export function iniciales(nombre: string): string {
-  return nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toLocaleUpperCase("es")).join("");
+  return nombre.split(/\s+/).filter((p) => /^\p{L}/u.test(p)).slice(0, 2)
+    .map((p) => p[0]!.toLocaleUpperCase("es")).join("");
 }

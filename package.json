@@ -14,6 +14,7 @@
     "test:roles": "node scripts/pruebas-roles.mjs",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "staging:datos-boceto": "node scripts/staging-datos-boceto.mjs",
     "handoff:status": "node scripts/handoff-sync.mjs status",
     "handoff:sync": "node scripts/handoff-sync.mjs sync",
     "handoff:claim": "node scripts/handoff-sync.mjs claim",

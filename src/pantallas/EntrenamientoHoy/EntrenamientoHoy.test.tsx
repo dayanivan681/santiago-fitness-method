@@ -173,7 +173,7 @@ describe('el entrenamiento ya viene cargado (§3)', () => {
     await abrirResumen()
 
     // §4 y §10: el primer ejercicio es de fuerza, rango 1–5
-    expect(screen.getByText('4 series · 1–5 reps')).toBeInTheDocument()
+    expect(screen.getAllByText(/^4 × 1–5/).length).toBeGreaterThan(0)
   })
 
   test('antes de entrenar, el participante toca un ejercicio de su sesión y ve su ficha', async () => {
@@ -234,7 +234,7 @@ describe('referencia del entrenamiento anterior (§7)', () => {
 
     await userEvent.click(screen.getByLabelText(`Subir peso de la serie 1 de ${PRESS}`))
 
-    expect(screen.getByLabelText(`Peso de la serie 1 de ${PRESS}`)).toHaveTextContent('47.5')
+    expect(screen.getByLabelText(`Peso de la serie 1 de ${PRESS}`)).toHaveTextContent('47,5')
   })
 })
 
@@ -796,7 +796,7 @@ describe('autosave del borrador y recuperación', () => {
 
     // Assert: el ajuste sigue ahí, sin haberlo registrado en el historial
     await waitFor(() =>
-      expect(screen.getByLabelText(`Peso de la serie 1 de ${PRESS}`)).toHaveTextContent('2.5'),
+      expect(screen.getByLabelText(`Peso de la serie 1 de ${PRESS}`)).toHaveTextContent('2,5'),
     )
     expect(screen.getByLabelText(`Reps de la serie 1 de ${PRESS}`)).toHaveTextContent('2')
     expect(await repositorio.historialDeEjercicio(participanteId, PRESS_BANCA_15_SMITH.id)).toHaveLength(0)
@@ -1155,7 +1155,7 @@ describe('ficha del ejercicio desde el entrenamiento (fases 4 y 5)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: PRESS })).not.toBeInTheDocument(),
     )
-    expect(screen.getByLabelText(`Peso de la serie 1 de ${PRESS}`)).toHaveTextContent('2.5')
+    expect(screen.getByLabelText(`Peso de la serie 1 de ${PRESS}`)).toHaveTextContent('2,5')
     expect(screen.getByLabelText(`Reps de la serie 1 de ${PRESS}`)).toHaveTextContent('2')
   })
 
@@ -1588,7 +1588,7 @@ describe('bi-series: se alterna sin descanso y se descansa al cerrar la ronda', 
     const grupo = screen.getByRole('group', { name: 'Bi-serie A' })
     expect(within(grupo).getByText(PRESS)).toBeInTheDocument()
     expect(within(grupo).getByText(CONVERGENTE)).toBeInTheDocument()
-    expect(within(grupo).getByText(/^A2 · 4 series/)).toBeInTheDocument()
+    expect(within(grupo).getByText(/^A2 · 4 × /)).toBeInTheDocument()
   })
 
   test('A1 → B1 sin descanso → descanso del grupo → A2', async () => {

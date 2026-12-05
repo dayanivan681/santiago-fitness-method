@@ -32,6 +32,7 @@ import type { NuevaSerie } from '../../aplicacion/useEntrenamiento'
 import { Icono } from '../../producto/ui'
 import { anomaliaDePeso, anomaliaDeReps, esTecleoValido, leerNumero } from '../../logica/valorAnomalo'
 import { claseDeLongitud } from '../../logica/longitudNumero'
+import { numero } from '../../rediseno/formato'
 
 /** Pausa sin tocar la serie antes de guardar su borrador. */
 export const ESPERA_BORRADOR_MS = 2000
@@ -477,7 +478,7 @@ export function FilaSerie({
           )}
           {hecha ? (
             <output className="valor" aria-label={`Peso de la ${etiqueta}`}>
-              {registrada.pesoRegistradoLb}
+              {numero(registrada.pesoRegistradoLb)}
             </output>
           ) : editandoPeso ? (
             <EntradaNumero
