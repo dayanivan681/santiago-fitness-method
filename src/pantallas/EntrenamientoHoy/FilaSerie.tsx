@@ -584,8 +584,12 @@ export function FilaSerie({
         </div>
 
         <div className="campo campo--rir">
-          {conEtiquetas && <span className="etiqueta-campo">RIR</span>}
-          {!hecha && ayuda?.esCliente && <span className="sfm-rir-help">¿Cuántas repeticiones más podrías hacer?</span>}
+          {/* Al cliente se le pregunta en palabras; «RIR» queda pequeño, para quien lo conozca. */}
+          {!hecha && ayuda?.esCliente ? (
+            <span className="etiqueta-campo etiqueta-campo--pregunta">
+              ¿Cuántas repeticiones más podrías hacer? <small>RIR</small>
+            </span>
+          ) : conEtiquetas && <span className="etiqueta-campo">RIR</span>}
           {hecha ? (
             <output className="valor" aria-label={`RIR de la ${etiqueta}`}>
               {formatearRir(registrada.rir)}

@@ -34,3 +34,10 @@ describe("paleta de músculos", () => {
     expect(Object.values(GRUPO_DE_MUSCULO).every((g) => g in COLOR_GRUPO)).toBe(true);
   });
 });
+
+describe("nombres de las etiquetas", () => {
+  it("llevan sus tildes", async () => {
+    const { NOMBRE_MUSCULO } = await import("../dominio/etiquetas");
+    expect(NOMBRE_MUSCULO).toMatchObject({ biceps: "Bíceps", triceps: "Tríceps", gluteos: "Glúteos", cuadriceps: "Cuádriceps" });
+  });
+});

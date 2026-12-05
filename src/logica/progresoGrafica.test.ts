@@ -114,7 +114,7 @@ describe('ejercicioPrincipal', () => {
   ]
   const serie = (fecha: string, pesoRegistradoLb: number, esCalentamiento = false) => ({ fecha, pesoRegistradoLb, esCalentamiento })
 
-  it('elige, entre los primeros de cada día, el que más ha subido en proporción', () => {
+  it('elige, entre los primeros de cada día, el que más libras ha subido', () => {
     const historial = new Map([
       ['sentadilla', [serie('2026-10-01', 120), serie('2026-12-01', 145), serie('2026-12-01', 200, true)]],
       ['banca', [serie('2026-10-01', 100), serie('2026-12-01', 110)]],
@@ -122,6 +122,29 @@ describe('ejercicioPrincipal', () => {
       ['triceps', [serie('2026-10-01', 20), serie('2026-12-01', 40)]],
     ])
     expect(ejercicioPrincipal(dias, historial)).toBe('sentadilla')
+  })
+
+  it('Press 20→25 lb/lado (+25 %) no gana a Sentadilla 120→145 lb/lado (+25 lb)', () => {
+    const historial = new Map([
+      ['banca', [serie('2026-10-01', 20), serie('2026-12-01', 25)]],
+      ['sentadilla', [serie('2026-10-01', 120), serie('2026-12-01', 145)]],
+    ])
+    const porLado = { tipoCarga: 'porLado', incrementoMinimoLb: 2.5 } as const
+    expect(ejercicioPrincipal(dias, historial, new Map([['banca', porLado], ['sentadilla', porLado]]))).toBe('sentadilla')
+  })
+
+  it('compara en carga total cuando se mezclan lb/lado y lb', () => {
+    const historial = new Map([
+      // Banca total: +30 lb. Sentadilla por lado: +20 lb/lado = +40 lb en total.
+      ['banca', [serie('2026-10-01', 100), serie('2026-12-01', 130)]],
+      ['sentadilla', [serie('2026-10-01', 100), serie('2026-12-01', 120)]],
+    ])
+    const perfiles = new Map([
+      ['banca', { tipoCarga: 'total', incrementoMinimoLb: 5 } as const],
+      ['sentadilla', { tipoCarga: 'porLado', incrementoMinimoLb: 2.5, pesoBaseMaquinaLb: 45 } as const],
+    ])
+    expect(ejercicioPrincipal(dias, historial, perfiles)).toBe('sentadilla')
+    expect(ejercicioPrincipal(dias, historial)).toBe('banca')
   })
 
   it('en empate gana el día que va antes, y sin dos sesiones no elige', () => {

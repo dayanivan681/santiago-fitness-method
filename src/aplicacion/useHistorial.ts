@@ -66,7 +66,7 @@ export function useHistorial(
     // Sin elección, se abre en el último ejercicio entrenado; los chips siguen en orden alfabético.
     const todo = ejercicioIdElegido ? undefined : await repositorio.historialDeEjercicios(participante.id, ids)
     const recienteId = todo
-      ? (abrirEn === 'principal' ? ejercicioPrincipal(plantillas, todo) : undefined) ??
+      ? (abrirEn === 'principal' ? ejercicioPrincipal(plantillas, todo, new Map(ejercicios.map((e) => [e.id, e]))) : undefined) ??
         ejercicioMasReciente([...todo.values()].flat())
       : undefined
     const ejercicio =
