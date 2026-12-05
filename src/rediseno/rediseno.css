@@ -72,8 +72,9 @@
 .sfm-rd .rd-seccion { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
 .sfm-rd .rd-seccion--junta { margin-top: 16px; }
 .sfm-rd .rd-seccion-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.sfm-rd h2.rd-h2 {
-  margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 22px; line-height: 26px;
+/* `.sfm-main` gana a `.sfm-shell--coach .sfm-main h2`, que se carga después. */
+.sfm-rd h2.rd-h2, .sfm-main .sfm-rd h2.rd-h2 {
+  margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 22px; line-height: 26px;
 }
 .sfm-rd .rd-enlace { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; }
 .sfm-rd .rd-nota { margin: 0; font-size: 13px; line-height: 18px; color: var(--rd-suave); }
@@ -442,3 +443,24 @@
 .sfm-rd .rd-grafica .grafica-progreso__punto--elegido { fill: #f2f2f0; stroke: #f2f2f0; }
 .sfm-rd .rd-grafica .grafica-progreso svg text { fill: #a5a6a8; font-size: 11px; }
 .sfm-rd .rd-grafica .grafica-progreso__eje { stroke: #ffffff12; }
+
+/* Base de la cifra «Al ritmo» del coach: deja ver de dónde sale el %. */
+.sfm-rd .rd-base { margin-top: -4px; font-size: 12px; line-height: 16px; color: var(--rd-suave); }
+
+/* Títulos del boceto: Barlow Condensed 700 también fuera de las pantallas nuevas. */
+.sfm-rd-shell .sfm-section-heading h2,
+.hoja__panel:has(.confirmar-cierre) .hoja__titulo {
+  font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: 0;
+}
+.hoja__panel:has(.confirmar-cierre) .hoja__titulo { font-size: 26px; line-height: 30px; }
+/* Más específica que los estilos de botón del cliente, que la pisaban. */
+.sfm-rd-shell .sfm-main--client .confirmar-cierre .boton-guardar {
+  font: 700 20px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em;
+  justify-content: center; text-align: center;
+}
+
+/* Progreso: «Cambiar» abre la lista de ejercicios sin repetir el nombre. */
+.sfm-rd .rd-cambiar { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 44px;
+  padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--rd-suave); }
+.sfm-rd .rd-cambiar select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.sfm-rd .rd-cambiar:focus-within { outline: 2px solid #f2f2f0; outline-offset: 2px; border-radius: 8px; }

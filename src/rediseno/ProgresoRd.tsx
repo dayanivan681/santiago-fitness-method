@@ -38,31 +38,25 @@ function semanasSeguidas(sesiones: readonly Sesion[], ahora = new Date()): numbe
   return n;
 }
 
-/** Sesiones terminadas en los últimos 28 días frente a las que pedía el plan. */
-function cumplimientoDelPlan(sesiones: readonly Sesion[], frecuencia: number, ahora = new Date()): number | null {
-  if (frecuencia <= 0) return null;
-  const desde = new Date(ahora);
-  desde.setDate(desde.getDate() - 27);
-  const inicio = isoLocal(desde);
-  const hechas = sesiones.filter((s) => s.completadaEn && s.fecha >= inicio).length;
-  return Math.min(100, Math.round((hechas / (frecuencia * 4)) * 100));
+/** Sesiones terminadas en el mes en curso: una cifra que sólo puede crecer. */
+function sesionesDelMes(sesiones: readonly Sesion[], ahora = new Date()): number {
+  const mes = isoLocal(ahora).slice(0, 7);
+  return sesiones.filter((s) => s.completadaEn && s.fecha.startsWith(mes)).length;
 }
 
 export function ResumenProgresoRd({
   repo,
   sesiones,
-  frecuencia,
   inicio,
 }: {
   repo: Repositorio;
   sesiones: readonly Sesion[];
-  frecuencia: number;
   inicio?: string;
 }) {
   const { datos, elegirEjercicio } = useHistorial(repo);
   const completas = sesiones.filter((s) => s.completadaEn).length;
   const racha = semanasSeguidas(sesiones);
-  const plan = cumplimientoDelPlan(sesiones, frecuencia);
+  const delMes = sesionesDelMes(sesiones);
 
   if (!completas)
     return (
@@ -98,8 +92,8 @@ export function ResumenProgresoRd({
           <span>{segunCantidad(racha, "semana seguida", "semanas seguidas")}</span>
         </div>
         <div className="rd-tarjeta">
-          <strong className="rd-num">{plan ?? "–"}{plan !== null && <small>%</small>}</strong>
-          <span>de tu plan · 4 semanas</span>
+          <strong className="rd-num">{delMes}</strong>
+          <span>{segunCantidad(delMes, "sesión este mes", "sesiones este mes")}</span>
         </div>
       </section>
 
@@ -108,9 +102,13 @@ export function ResumenProgresoRd({
           <div className="rd-seccion-titulo" style={{ alignItems: "center" }}>
             <h2 className="rd-h2">{ejercicio.nombre}</h2>
             {datos.entrenados.length > 1 && (
-              <select aria-label="Cambiar de ejercicio" value={ejercicio.id} onChange={(e) => elegirEjercicio(e.target.value)}>
-                {datos.entrenados.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
-              </select>
+              <label className="rd-cambiar">
+                <span aria-hidden="true">Cambiar</span>
+                <IconoRd nombre="abajo" size={16} />
+                <select aria-label="Cambiar de ejercicio" value={ejercicio.id} onChange={(e) => elegirEjercicio(e.target.value)}>
+                  {datos.entrenados.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
+                </select>
+              </label>
             )}
           </div>
           {pesoMejor !== undefined && mejor && (

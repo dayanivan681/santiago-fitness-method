@@ -70,13 +70,12 @@ const TRAZOS = {
   abajo: <path d="M6 9l6 6 6-6" />,
   lista: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
   sube: <path d="M4 16l6-6 4 4 6-7" />,
-  google: <><path d="M21 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.1a4.4 4.4 0 01-1.9 2.9v2.4h3.1c1.8-1.7 2.7-4.1 2.7-7z" /><path d="M12 21c2.6 0 4.7-.9 6.3-2.3l-3.1-2.4c-.9.6-2 .9-3.2.9-2.5 0-4.6-1.7-5.3-3.9H3.5v2.5A9.5 9.5 0 0012 21z" /></>,
 } as const;
 
 export function IconoRd({ nombre, size = 22 }: { nombre: keyof typeof TRAZOS | "play"; size?: number }) {
   if (nombre === "play")
     return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>;
-  const grueso = nombre === "check" ? 3 : nombre === "reloj" || nombre === "alerta" || nombre === "sube" || nombre === "google" ? 2.5 : 2;
+  const grueso = nombre === "check" ? 3 : nombre === "reloj" || nombre === "alerta" || nombre === "sube" ? 2.5 : 2;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={grueso}
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

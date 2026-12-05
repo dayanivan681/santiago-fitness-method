@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { Coach } from "./Coach";
@@ -55,4 +55,18 @@ it("los filtros por estado cuentan y separan a los clientes", async () => {
   expect(sinPublicar).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByText("Nora Díaz")).toBeInTheDocument();
   expect(screen.queryByText("Alicia Rivera")).not.toBeInTheDocument();
+});
+
+it("la fila sólo avisa del pago cuando hay algo que mirar", async () => {
+  render(
+    <MemoryRouter initialEntries={["/clientes"]}>
+      <Coach servicio={new ServicioCoach(true)} base="/demo/coach" preview={vi.fn()} entrenar={vi.fn()} />
+    </MemoryRouter>,
+  );
+  // Marcos está en gracia: se avisa. Alicia paga al día: su fila no lleva insignia de pago.
+  const marcos = await screen.findByRole("link", { name: /Marcos Vega/ });
+  await waitFor(() => expect(marcos.querySelector(".sfm-insignia")).toHaveTextContent("En gracia"));
+  const alicia = screen.getByRole("link", { name: /Alicia Rivera/ });
+  expect(alicia.querySelector(".sfm-insignia")).toBeNull();
+  expect(screen.getByRole("button", { name: "Pagos pendientes 2" })).toBeInTheDocument();
 });

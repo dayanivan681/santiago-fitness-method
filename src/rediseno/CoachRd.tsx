@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { sesionCompleta } from "../../shared/superseries";
 import type { Cambio } from "../../shared/v2/contratos";
+import type { EstadoDeAcceso } from "../../shared/v2/suscripcion";
 import type { Sesion } from "../dominio/tipos";
 import { segunCantidad } from "../logica/plural";
 import { pagoPendiente, usePagos } from "../producto/pagos-contexto";
@@ -133,10 +134,11 @@ export function HoyCoachRd({ clientes, borradores, base, listo, servicio }: Prop
           </div>
           <div>
             <Anillo tamano={84} grosor={8} valor={cumplimiento / 100} color="#4cc38a"
-              etiqueta={`Cumplimiento del ${cumplimiento} por ciento`}>
+              etiqueta={`Al ritmo: ${cumplimiento} por ciento de lo que toca hasta hoy`}>
               <span className="rd-cifra-anillo rd-num">{cumplimiento}<small>%</small></span>
             </Anillo>
-            <span className="rd-kicker">Cumplimiento</span>
+            <span className="rd-kicker">Al ritmo</span>
+            <small className="rd-base rd-num">{hechas} de {esperadas} hasta hoy</small>
           </div>
           <div>
             <Anillo tamano={84} grosor={8} valor={pendientes.length ? 1 : 0} color="#e8b23a"
@@ -239,6 +241,15 @@ export function HoyCoachRd({ clientes, borradores, base, listo, servicio }: Prop
 
 type Filtro = "todos" | Situacion | "pagos";
 
+/**
+ * En la fila sólo se avisa del pago cuando hay algo que mirar: un «Al día» de
+ * pago en verde se confundía con el «Va tarde» del entrenamiento.
+ */
+function AvisoDePago({ acceso }: { acceso?: EstadoDeAcceso }) {
+  if (!acceso || acceso.estado === "activa" || acceso.estado === "exenta") return null;
+  return <InsigniaSuscripcion acceso={acceso} />;
+}
+
 export function ClientesRd({ clientes, borradores, base, listo }: Props) {
   const [q, setQ] = useState("");
   const pagos = usePagos();
@@ -282,7 +293,7 @@ export function ClientesRd({ clientes, borradores, base, listo }: Props) {
           <h1>Clientes</h1>
           <p className="rd-num">
             {segunCantidad(clientes.length, "1 cliente", `${clientes.length} clientes`)}
-            {publicados.length > 0 && ` · cumplimiento medio ${medio} %`}
+            {publicados.length > 0 && ` · ${medio} % de lo que toca hasta hoy`}
           </p>
         </div>
         <Link className="rd-boton-icono" data-tour="nuevo" data-tour-action="abrir-alta" to={`${base}/nuevo`} aria-label="Nuevo cliente"><IconoRd nombre="mas" /></Link>
@@ -318,7 +329,7 @@ export function ClientesRd({ clientes, borradores, base, listo }: Props) {
                   </Anillo>
                   <span className="rd-fila-cuerpo">
                     <strong>{c.perfil.nombre}</strong>
-                    {pagos.disponibles && pagos.porCliente.get(c.perfil.id) && <InsigniaSuscripcion acceso={pagos.porCliente.get(c.perfil.id)!.acceso} />}
+                    {pagos.disponibles && <AvisoDePago acceso={pagos.porCliente.get(c.perfil.id)?.acceso} />}
                     <small className="rd-num">
                       {situacion === "sinPublicar" ? "Plan por revisar" : `${semana}/${f} esta semana${ultima ? ` · ${ultima}` : ""}`}
                     </small>

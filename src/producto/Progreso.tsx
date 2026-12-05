@@ -86,7 +86,7 @@ export function ProgresoCliente({
       {conexion && <Importaciones api={conexion.api} />}
       <PantallaRd>
         <ResumenProgresoRd repo={repo} sesiones={datos.sesiones}
-          frecuencia={datos.p.frecuenciaEntrenamiento} inicio={inicio} />
+          inicio={inicio} />
       </PantallaRd>
       <div className="sfm-segmentos sfm-segmentos--rd">
         {[

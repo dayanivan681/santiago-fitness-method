@@ -31,7 +31,9 @@ it("el resumen de la semana enseña sesiones, cumplimiento y programas por revis
   const resumen = await screen.findByRole("region", { name: "Resumen de la semana" });
   // Alicia entrenó hace 3 días; Nora no cuenta porque su plan no está publicado.
   expect(within(resumen).getByRole("img", { name: /de 8 sesiones hechas esta semana$/ })).toBeInTheDocument();
-  expect(within(resumen).getByRole("img", { name: /^Cumplimiento del \d+ por ciento$/ })).toBeInTheDocument();
+  // El % se mide contra lo que toca hasta hoy y lo dice, para que no choque con «x/8».
+  expect(within(resumen).getByRole("img", { name: /^Al ritmo: \d+ por ciento de lo que toca hasta hoy$/ })).toBeInTheDocument();
+  expect(within(resumen).getByText(/^\d+ de \d+ hasta hoy$/)).toBeInTheDocument();
   expect(within(resumen).getByRole("img", { name: "1 programa por revisar" })).toBeInTheDocument();
 });
 
