@@ -57,18 +57,47 @@ export async function leerFotoValidada(
   return { bytes, mime };
 }
 /**
+ * Marcas de la caja `ftyp` que reproducen los navegadores como MP4. Las tres
+ * animaciones MP4 que el coach ya subió (20 nov.) son `isom` con `iso2`,
+ * `avc1` y `mp41` compatibles.
+ */
+const MARCAS_MP4 = new Set(["isom", "iso2", "iso3", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "dash", "M4V "]);
+/**
+ * Marcas principales que también usan `ftyp` pero no son MP4 aunque declaren
+ * `isom` compatible: QuickTime (MOV), 3GPP/3GPP2 y HEIF/AVIF.
+ */
+const MARCAS_NO_MP4 = /^(qt  |3gp.|3g2.|3ge.|3gg.|heic|heix|heim|heis|hevc|hevx|mif1|msf1|avif|avis)$/;
+
+/**
+ * ¿Es un MP4 que el navegador reproduce? Mira la caja `ftyp`: tamaño en los
+ * bytes 0–3, «ftyp» en 4–7, marca principal en 8–11 y marcas compatibles de
+ * 4 bytes desde el 16 hasta el final de la caja.
+ */
+export function esMp4(bytes: Uint8Array): boolean {
+  if (bytes.byteLength < 12) return false;
+  const texto = (desde: number) => String.fromCharCode(...bytes.subarray(desde, desde + 4));
+  if (texto(4) !== "ftyp") return false;
+  const principal = texto(8);
+  if (MARCAS_NO_MP4.test(principal)) return false;
+  if (MARCAS_MP4.has(principal)) return true;
+  const tamano = ((bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3]) >>> 0;
+  const finCaja = Math.min(tamano, bytes.byteLength, 16 + 4 * 64);
+  for (let i = 16; i + 4 <= finCaja; i += 4) if (MARCAS_MP4.has(texto(i))) return true;
+  return false;
+}
+
+/**
  * Animación de un ejercicio: GIF (firma GIF87a o GIF89a) o vídeo MP4 (caja
- * `ftyp` en los bytes 4–7), con el mismo tope de 5 MB.
+ * `ftyp` con una marca de MP4; ver `esMp4`), con el mismo tope de 5 MB.
  */
 export async function leerAnimacionValidada(
   request: Request,
 ): Promise<{ bytes: ArrayBuffer; mime: "image/gif" | "video/mp4" }> {
   const bytes = await leerCuerpoAcotado(request, "Animación vacía.");
-  const latin1 = (desde: number, hasta: number) =>
-    new TextDecoder("latin1").decode(new Uint8Array(bytes, desde, Math.max(0, Math.min(hasta, bytes.byteLength) - desde)));
-  const cabecera = latin1(0, 6);
+  const b = new Uint8Array(bytes);
+  const cabecera = String.fromCharCode(...b.subarray(0, 6));
   if (cabecera === "GIF87a" || cabecera === "GIF89a") return { bytes, mime: "image/gif" };
-  if (bytes.byteLength >= 8 && latin1(4, 8) === "ftyp") return { bytes, mime: "video/mp4" };
+  if (esMp4(b)) return { bytes, mime: "video/mp4" };
   throw new ErrorApi("La animación tiene que ser un GIF o un vídeo MP4.");
 }
 export async function medios(

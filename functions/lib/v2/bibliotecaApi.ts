@@ -100,11 +100,32 @@ async function servirAnimacion(request: Request, env: EntornoV2, id: string): Pr
 /**
  * Con `request` responde a peticiones por rangos: Safari de iOS no reproduce
  * un vídeo sin un 206 a `Range: bytes=0-1`.
+ *
+ * El rango se valida aquí, con el tamaño real del objeto, antes de pedírselo a
+ * R2: R2 lanza con un rango que no cabe o con varios tramos, y eso salía como
+ * un 500. Un rango que no cabe da 416; uno ilegible o con varios tramos se
+ * ignora y se sirve el objeto entero, como permite la RFC 9110.
  */
 async function servirImagen(env: EntornoV2, clave: string | null, noDisponible: string, request?: Request): Promise<Response> {
   if (!env.FOTOS) return json({ error: "El almacenamiento de fotos aún no está habilitado." }, 503);
-  const conRango = !!request?.headers.get("Range");
-  const objeto = clave ? await env.FOTOS.get(clave, conRango ? { range: request!.headers } : undefined) : null;
+  if (!clave) return json({ error: noDisponible }, 404);
+  const cabeceraRango = request?.headers.get("Range") ?? null;
+  let tramo: Tramo | null = null;
+  if (cabeceraRango) {
+    const meta = await env.FOTOS.head(clave);
+    if (!meta) return json({ error: noDisponible }, 404);
+    const leido = leerRango(cabeceraRango, meta.size);
+    if (leido === "insatisfacible")
+      return new Response(null, {
+        status: 416,
+        headers: { "Content-Range": `bytes */${meta.size}`, "Accept-Ranges": "bytes", "Cache-Control": CACHE_DE_FOTO },
+      });
+    tramo = leido;
+  }
+  const objeto = await env.FOTOS.get(
+    clave,
+    tramo ? { range: { offset: tramo.inicio, length: tramo.fin - tramo.inicio + 1 } } : undefined,
+  );
   if (!objeto) return json({ error: noDisponible }, 404);
   const cabeceras = new Headers({
     "Content-Type": objeto.httpMetadata?.contentType ?? "application/octet-stream",
@@ -113,22 +134,38 @@ async function servirImagen(env: EntornoV2, clave: string | null, noDisponible: 
     "Content-Security-Policy": "default-src 'none'",
   });
   if (request) cabeceras.set("Accept-Ranges", "bytes");
-  const tramo = conRango ? tramoDe(objeto.range, objeto.size) : null;
   if (!tramo) return new Response(objeto.body, { headers: cabeceras });
   cabeceras.set("Content-Range", `bytes ${tramo.inicio}-${tramo.fin}/${objeto.size}`);
   cabeceras.set("Content-Length", String(tramo.fin - tramo.inicio + 1));
   return new Response(objeto.body, { status: 206, headers: cabeceras });
 }
 
-function tramoDe(rango: R2Range | undefined, total: number): { inicio: number; fin: number } | null {
-  if (!rango || total <= 0) return null;
-  if ("suffix" in rango && rango.suffix !== undefined) {
-    const inicio = Math.max(0, total - rango.suffix);
-    return { inicio, fin: total - 1 };
+export interface Tramo {
+  readonly inicio: number;
+  readonly fin: number;
+}
+
+/**
+ * Lee una cabecera `Range` contra un objeto de `total` bytes.
+ * - `Tramo`: un único rango que cabe (el final se recorta al tamaño).
+ * - `null`: no es de bytes, es ilegible o trae varios tramos; se sirve entero.
+ * - `"insatisfacible"`: empieza en o después del final, o es un sufijo vacío.
+ */
+export function leerRango(cabecera: string, total: number): Tramo | "insatisfacible" | null {
+  const valor = cabecera.trim();
+  if (!/^bytes=/i.test(valor) || valor.includes(",")) return null;
+  const m = /^bytes=\s*(\d*)\s*-\s*(\d*)\s*$/i.exec(valor);
+  if (!m || (m[1] === "" && m[2] === "")) return null;
+  if (m[1] === "") {
+    const sufijo = Number(m[2]);
+    if (sufijo === 0 || total <= 0) return "insatisfacible";
+    return { inicio: Math.max(0, total - sufijo), fin: total - 1 };
   }
-  const inicio = "offset" in rango && rango.offset !== undefined ? rango.offset : 0;
-  const largo = "length" in rango && rango.length !== undefined ? rango.length : total - inicio;
-  return { inicio, fin: Math.min(total, inicio + largo) - 1 };
+  const inicio = Number(m[1]);
+  const finPedido = m[2] === "" ? null : Number(m[2]);
+  if (finPedido !== null && finPedido < inicio) return null;
+  if (inicio >= total) return "insatisfacible";
+  return { inicio, fin: Math.min(finPedido ?? total - 1, total - 1) };
 }
 
 async function subirFoto(request: Request, env: EntornoV2, id: string): Promise<Response> {
