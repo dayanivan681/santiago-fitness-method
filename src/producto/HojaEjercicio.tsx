@@ -239,9 +239,12 @@ function Formulario({
 
   /**
    * Un MP4 corto ya preparado se sube tal cual (más nítido y ligero que un GIF).
-   * Devuelve false si no es corto o no se pudo leer: pasa por el recorte a GIF.
+   * Devuelve false si no es corto, pesa más de 5 MB o no se pudo leer: pasa por
+   * el recorte a GIF, como antes del PR #17 (antes un MP4 corto y pesado
+   * acababa en un error sin salida; bugs del 4 de diciembre).
    */
   async function elegirMp4(archivo: Blob): Promise<boolean> {
+    if (archivo.size > FOTO_MAX_BYTES) return false;
     let leido: { duracion: number; fija: Blob };
     try {
       leido = await leerMp4Preparado(archivo);
@@ -249,10 +252,6 @@ function Formulario({
       return false;
     }
     if (leido.duracion > MP4_DURACION_MAX_S) return false;
-    if (archivo.size > FOTO_MAX_BYTES) {
-      setError("El vídeo pesa más de 5 MB. Recórtalo o súbelo más corto.");
-      return true;
-    }
     setError("");
     setFoto(leido.fija);
     setAnimacion(archivo);
