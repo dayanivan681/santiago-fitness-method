@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** complete
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-05T20:50:12.342Z
+- **Última sincronización:** 2026-12-05T21:01:46.213Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-05T21:01:46.213Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** PR #25: igualar el boceto y datos de uso en staging
+- **Cambios:** Commit d7da8ae en claude/rediseno-demo (PR #25, sin fusionar): gráfica y Tu recorrido del boceto, cabecera de Entrenar en segmentos, filas de Hoy sin miniaturas, logros solo conseguidos, iniciales sin símbolos, decimales con coma. scripts/staging-datos-boceto.mjs escribió 5 clientes sintéticos (121 sesiones, 1934 series) solo en santiago-staging, con respaldo y ensayo. Producción intacta.
+- **Verificación:** npm test (1174); npm run lint; npm run build; tsc -b; ensayo local y --aplicar en staging
+- **Siguiente:** QA del dueño en staging como coach y como Alicia. Pagos en staging requieren claves de prueba de Stripe en preview (decisión del dueño).
+
 
 ### 2026-12-05T20:50:12.345Z | claude-code | CLAIM
 - **Estado:** active
