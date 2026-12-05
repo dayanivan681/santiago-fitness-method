@@ -1,6 +1,5 @@
 import { Esqueleto } from "../componentes/Esqueleto";
 import { useEffect, useState } from "react";
-import { segunCantidad } from "../logica/plural";
 import type { Cambio } from "../../shared/v2/contratos";
 import type { Repositorio } from "../datos/repositorio";
 import { fechaDeHoy } from "../datos/repositorio";
@@ -19,14 +18,19 @@ import { Cabecera, ErrorVisible, FechaBonita, Hoja, Icono, Vacio } from "./ui";
 import { ultimos } from "./servicio";
 import { ETIQUETA_CARGA, etiquetaCarga } from "../dominio/etiquetas";
 import { Importaciones } from "./Importaciones";
+import { PantallaRd } from "../rediseno/ui";
+import { ResumenProgresoRd } from "../rediseno/ProgresoRd";
 export function ProgresoCliente({
   repo,
   conexion,
   conCabecera = true,
+  inicio,
 }: {
   repo: Repositorio;
   conexion?: ConexionCloud;
   conCabecera?: boolean;
+  /** Ruta de Hoy, para el botón del estado vacío. */
+  inicio?: string;
 }) {
   const [seccion, setSeccion] = useState("historial");
   const [agregar, setAgregar] = useState(false);
@@ -80,23 +84,11 @@ export function ProgresoCliente({
     <>
       {conCabecera && <Cabecera titulo="Progreso" />}
       {conexion && <Importaciones api={conexion.api} />}
-      <div className="sfm-metrics sfm-metrics--two">
-        <div>
-          <strong>{datos.sesiones.filter((s) => s.completadaEn).length}</strong>
-          <span>
-            {segunCantidad(
-              datos.sesiones.filter((s) => s.completadaEn).length,
-              "Entrenamiento completado",
-              "Entrenamientos completados",
-            )}
-          </span>
-        </div>
-        <div>
-          <strong>{datos.medidas.length}</strong>
-          <span>{segunCantidad(datos.medidas.length, "Registro de medidas", "Registros de medidas")}</span>
-        </div>
-      </div>
-      <div className="sfm-segmentos">
+      <PantallaRd>
+        <ResumenProgresoRd repo={repo} sesiones={datos.sesiones}
+          frecuencia={datos.p.frecuenciaEntrenamiento} inicio={inicio} />
+      </PantallaRd>
+      <div className="sfm-segmentos sfm-segmentos--rd">
         {[
           ["historial", "Historial"],
           ["medidas", "Medidas"],

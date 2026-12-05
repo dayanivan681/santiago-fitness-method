@@ -3,7 +3,7 @@ import { GuiaAyuda } from "./GuiaAyuda";
 import { contarBloques } from "../../shared/superseries";
 import { CopiarInvitacion } from "./CopiarInvitacion";
 import { SuscripcionCliente } from "./SuscripcionCliente";
-import { ContextoPagos, pagoPendiente, usePagos, type Pagos } from "./pagos-contexto";
+import { ContextoPagos, type Pagos } from "./pagos-contexto";
 import { Consejo } from "./Ayuda";
 import { useAyuda } from "./ayuda-contexto";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -15,7 +15,6 @@ import {
   useLocation,
   useNavigate,
   useParams,
-  useSearchParams,
 } from "react-router";
 import { ClienteApi } from "../nube/cloud";
 import {
@@ -36,10 +35,9 @@ import {
   ErrorVisible,
   Hoja,
   Icono,
-  Vacio,
 } from "./ui";
 import { EditorPlan } from "./EditorPlan";
-import { HoyCoach } from "./CoachHoy";
+import { ClientesRd, HoyCoachRd } from "../rediseno/CoachRd";
 import { AvisoNovedades } from "./Novedades";
 import { useNovedades } from "./useNovedades";
 import { FilaCliente } from "./FilaCliente";
@@ -115,6 +113,9 @@ export function Coach({
   // Al cambiar de pantalla (cliente recién creado, volver de un borrador) se
   // pregunta ya: no hay que esperar al temporizador. Sin cambios, el servidor contesta 304.
   const { pathname } = useLocation();
+  // Hoy y Clientes ya traen su propia cabecera con la marca (rediseño).
+  const resto = pathname.slice(base.length).replace(/\/+$/, "");
+  const pantallaRd = resto === "" || resto === "/clientes";
   useEffect(() => {
     // La actualización ocurre después de leer el repositorio externo, nunca
     // durante el efecto. El mismo lector atiende publicación y refresco periódico.
@@ -124,9 +125,9 @@ export function Coach({
   return (
     <ContextoPagos.Provider value={pagos}>
     <ContextoBiblioteca.Provider value={biblioteca}>
-    <div className="sfm-shell sfm-shell--coach">
-      <div className="sfm-brandbar">
-        <span className="sfm-coach-wordmark">SANTIAGO FM · COACH</span>
+    <div className="sfm-shell sfm-shell--coach sfm-rd-shell">
+      <div className={`sfm-brandbar${pantallaRd ? " sfm-brandbar--rd" : ""}`}>
+        {!pantallaRd && <span className="sfm-coach-wordmark">SANTIAGO FM · COACH</span>}
         <div className="sfm-brand-actions">
           {!servicio.demo && <GuiaAyuda base={base} permitirBienvenida={listo && !novedades.pendientes.length} clientes={clientes.length} />}
           {novedades.pendientes.length > 0 && <AvisoNovedades novedades={novedades.pendientes} cerrar={novedades.marcarVistas} />}
@@ -138,22 +139,24 @@ export function Coach({
           <Route
             index
             element={
-              <HoyCoach
+              <HoyCoachRd
                 clientes={clientes}
                 borradores={borradores}
                 base={base}
                 listo={listo}
+                servicio={servicio}
               />
             }
           />
           <Route
             path="clientes"
             element={
-              <ListaClientes
+              <ClientesRd
                 clientes={clientes}
                 borradores={borradores}
                 base={base}
                 listo={listo}
+                servicio={servicio}
               />
             }
           />
@@ -178,11 +181,12 @@ export function Coach({
           <Route
             path="*"
             element={
-              <HoyCoach
+              <HoyCoachRd
                 clientes={clientes}
                 borradores={borradores}
                 base={base}
                 listo={listo}
+                servicio={servicio}
               />
             }
           />
@@ -203,108 +207,6 @@ export function Coach({
     </div>
     </ContextoBiblioteca.Provider>
     </ContextoPagos.Provider>
-  );
-}
-function ListaClientes({
-  clientes,
-  borradores,
-  base,
-  listo,
-}: {
-  clientes: Cliente[];
-  borradores: Cambio[];
-  base: string;
-  listo: boolean;
-}) {
-  const [q, setQ] = useState("");
-  const pagos = usePagos();
-  // El filtro vive en la dirección: al quitarlo no debe volver con la recarga
-  // ni al reabrir la app instalada en esta pantalla.
-  const [parametros, setParametros] = useSearchParams();
-  const soloPagos = parametros.get("pagos") === "pendientes";
-  const setSoloPagos = (activo: boolean) => {
-    const siguientes = new URLSearchParams(parametros);
-    if (activo) siguientes.set("pagos", "pendientes");
-    else siguientes.delete("pagos");
-    setParametros(siguientes, { replace: true });
-  };
-  const conPagoPendiente = clientes.filter((c) => pagoPendiente(pagos.porCliente.get(c.perfil.id)));
-  const visibles = (pagos.disponibles && soloPagos ? conPagoPendiente : clientes).filter((c) =>
-    c.perfil.nombre
-      .toLocaleLowerCase("es")
-      .includes(q.trim().toLocaleLowerCase("es")),
-  );
-  return (
-    <>
-      <Cabecera
-        titulo="Clientes"
-        accion={
-          <Link
-            className="sfm-icon-button"
-            data-tour="nuevo" data-tour-action="abrir-alta" to={`${base}/nuevo`}
-            aria-label="Nuevo cliente"
-          >
-            <Icono nombre="mas" />
-          </Link>
-        }
-      />
-      <input
-        className="sfm-search"
-        data-tour="buscar-cliente" aria-label="Buscar cliente"
-        placeholder="Buscar una persona"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-      />
-      {pagos.disponibles && conPagoPendiente.length > 0 && (
-        <button className="sfm-chip" aria-pressed={soloPagos} onClick={() => setSoloPagos(!soloPagos)}>
-          Pagos pendientes ({conPagoPendiente.length})
-        </button>
-      )}
-      <div className="sfm-list">
-        {visibles.map((c) => (
-          <FilaCliente c={c} base={base} key={c.perfil.id} />
-        ))}
-      </div>
-      {listo && clientes.length > 0 && !visibles.length && (
-        <div role="status">
-          <Vacio
-            titulo="No encontramos esa persona"
-            detalle="Prueba con otro nombre o vuelve a ver todos tus clientes."
-          />
-          <button className="sfm-text-button" onClick={() => { setQ(""); setSoloPagos(false); }}>
-            Ver todos los clientes
-          </button>
-        </div>
-      )}
-      {listo && !clientes.length && (
-        <Vacio
-          titulo="Tu próximo proceso empieza aquí"
-          detalle="Da la bienvenida a tu primer cliente con un plan pensado para él."
-        />
-      )}
-      <Link className="sfm-secondary" data-tour="nuevo" data-tour-action="abrir-alta" to={`${base}/nuevo`}>
-        <Icono nombre="mas" /> {base.startsWith("/demo") ? "Crear cliente" : "Comenzar onboarding"}
-      </Link>
-      {borradores.length > 0 && (
-        <>
-          <div className="sfm-section-heading">
-            <h2>{base.startsWith("/demo") ? "Clientes por terminar" : "Onboarding en curso"}</h2>
-          </div>
-          {borradores.map((c) => (
-            <Link className="sfm-row" key={c.id} to={`${base}/nuevo/${c.id}`}>
-              <Avatar nombre={(c.datos as Alta).perfil.nombre} />
-              <span className="sfm-row-body">
-                <strong>{(c.datos as Alta).perfil.nombre}</strong>
-                <small>
-                  Borrador guardado · Paso {(c.datos as Alta).paso}/3
-                </small>
-              </span>
-              <Icono nombre="flecha" />
-            </Link>
-          ))}
-        </>
-      )}
-    </>
   );
 }
 function FichaCoach(props: Parameters<typeof FichaCliente>[0]) {

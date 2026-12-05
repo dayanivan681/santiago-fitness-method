@@ -35,6 +35,7 @@ import { Conflictos } from "./Conflictos";
 import { AvisoSuscripcion, MiSuscripcion } from "./SuscripcionCuenta";
 import { suscripcionBloquea, useSuscripcion } from "./useSuscripcion";
 import "./cliente-ios.css";
+import { fechaLarga } from "../rediseno/fechas";
 export function ClienteApp(props: Parameters<typeof ContenidoCliente>[0]) {
   const { conexion, modo = "real", repo } = props;
   if (modo === "real" && conexion) {
@@ -91,6 +92,9 @@ function ContenidoCliente({
   const titulo = ubicacion.pathname.endsWith("/biblioteca") ? "Biblioteca"
     : /\/(progreso|historial)$/.test(ubicacion.pathname) ? "Progreso"
     : ubicacion.pathname.endsWith("/perfil") ? "Mi perfil" : "Hoy";
+  const resto = ubicacion.pathname.slice(base.length).replace(/\/+$/, "");
+  const enHoy = resto === "";
+  const entrenando = resto === "/entrenar";
   const atencionNube = Boolean(estadoNube.conflictos || estadoNube.pendientes || !estadoNube.conectado);
   const sincronizacion = conexion && (
     <button
@@ -117,7 +121,7 @@ function ContenidoCliente({
           : undefined
       }
     >
-      <div className="sfm-shell sfm-shell--client">
+      <div className="sfm-shell sfm-shell--client sfm-rd-shell">
         {(modo === "preview" || modo === "acompanar" || volver) && (
           <aside className="sfm-modebar" data-tour="modo-preview">
             <span>
@@ -130,10 +134,13 @@ function ContenidoCliente({
             <Link data-tour="volver-coach" data-tour-action="volver-coach" to={volver ?? "/admin"}>Volver al Coach</Link>
           </aside>
         )}
-        <header className="sfm-client-header">
+        {!entrenando && <header className={`sfm-client-header sfm-rd-cabecera${enHoy ? " sfm-rd-cabecera--textura" : ""}`}>
           <div>
-            <h1>{titulo}</h1>
             <p className="sfm-client-wordmark">SANTIAGO FM</p>
+            <h1>{titulo}</h1>
+            {enHoy && <p className="sfm-client-greeting">
+              {fechaLarga()} · Vamos, {participante.nombre.split(" ")[0]}.
+            </p>}
           </div>
           <div className="sfm-brand-actions">
           {!atencionNube && sincronizacion}
@@ -143,7 +150,7 @@ function ContenidoCliente({
             <AvatarCuenta nombre={participante.nombre} conexion={conexion} />
           </Link>
           </div>
-        </header>
+        </header>}
         {atencionNube && sincronizacion}
         <main className="sfm-main sfm-main--client">
           {conexion && modo === "real" && (
@@ -161,13 +168,6 @@ function ContenidoCliente({
               index
               element={
                 <>
-                  <p className="sfm-client-greeting">
-                    {new Date().toLocaleDateString("es", {
-                      weekday: "long",
-                      day: "numeric",
-                      month: "long",
-                    })} · Vamos, {participante.nombre.split(" ")[0]}.
-                  </p>
                   {modo === "real" && <InstalarApp />}
                   <EntrenamientoHoy
                     repositorio={repo}
@@ -201,11 +201,11 @@ function ContenidoCliente({
             />
             <Route
               path="progreso"
-              element={<ProgresoCliente repo={repo} conexion={conexion} conCabecera={false} />}
+              element={<ProgresoCliente repo={repo} conexion={conexion} conCabecera={false} inicio={base} />}
             />
             <Route
               path="historial"
-              element={<ProgresoCliente repo={repo} conexion={conexion} conCabecera={false} />}
+              element={<ProgresoCliente repo={repo} conexion={conexion} conCabecera={false} inicio={base} />}
             />
             <Route
               path="perfil"

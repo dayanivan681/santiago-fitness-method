@@ -22,13 +22,37 @@ it("la tarjeta de revisión ofrece un solo enlace al programa, no dos con el mis
   expect(enlaces).toHaveLength(1);
   expect(enlaces[0]).toHaveTextContent("Revisar programa");
   expect(enlaces[0]).toHaveAttribute("href", expect.stringContaining("/demo/coach/clientes/"));
-  expect(within(seccion).getByText("Programa por revisar")).toBeInTheDocument();
+  expect(within(seccion).getByText("Nora Díaz")).toBeInTheDocument();
+  expect(within(seccion).getByText("Sin publicar")).toBeInTheDocument();
 });
 
-it("el resumen del coaching no usa aria-label sobre un párrafo sin rol", async () => {
+it("el resumen de la semana enseña sesiones, cumplimiento y programas por revisar", async () => {
   renderHoy();
-  const resumen = (await screen.findByText(/clientes?$/, { selector: "span" })).closest("p")!;
-  expect(resumen).toHaveClass("sfm-coach-summary");
-  expect(resumen).not.toHaveAttribute("aria-label");
-  expect(resumen).toHaveTextContent(/sesi(?:ón|ones) esta semana/);
+  const resumen = await screen.findByRole("region", { name: "Resumen de la semana" });
+  // Alicia entrenó hace 3 días; Nora no cuenta porque su plan no está publicado.
+  expect(within(resumen).getByRole("img", { name: /de 8 sesiones hechas esta semana$/ })).toBeInTheDocument();
+  expect(within(resumen).getByRole("img", { name: /^Cumplimiento del \d+ por ciento$/ })).toBeInTheDocument();
+  expect(within(resumen).getByRole("img", { name: "1 programa por revisar" })).toBeInTheDocument();
+});
+
+it("Tus clientes enlaza cada ficha y marca a quien tiene el plan sin publicar", async () => {
+  renderHoy();
+  const seccion = await screen.findByRole("region", { name: "Tus clientes" });
+  const nora = within(seccion).getByRole("link", { name: /Nora Díaz/ });
+  expect(nora).toHaveAttribute("href", "/demo/coach/clientes/demo-persona-3");
+  expect(nora).toHaveTextContent("Empieza al publicar su plan");
+  expect(nora).toHaveTextContent("Sin publicar");
+  expect(within(seccion).getByRole("link", { name: "Ver todos" })).toHaveAttribute("href", "/demo/coach/clientes");
+});
+
+it("los pagos pendientes llevan a la lista ya filtrada", async () => {
+  renderHoy();
+  const enlace = await screen.findByRole("link", { name: /2 pagos pendientes/ });
+  expect(enlace).toHaveAttribute("href", "/demo/coach/clientes?pagos=pendientes");
+});
+
+it("la actividad de la semana resume las sesiones registradas por día", async () => {
+  renderHoy();
+  const actividad = await screen.findByRole("region", { name: "Actividad de la semana" });
+  expect(within(actividad).getByRole("img", { name: /^Sesiones por día: L \d/ })).toBeInTheDocument();
 });

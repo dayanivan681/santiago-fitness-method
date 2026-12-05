@@ -1562,7 +1562,7 @@ describe('pestañas de días', () => {
     render(<EntrenamientoHoy repositorio={repositorio} />)
     const nav = await screen.findByRole('navigation', { name: 'Día de entrenamiento' })
     const dias = within(nav).getAllByRole('button').length
-    expect(nav).toHaveClass('filtros', 'filtros--dias')
+    expect(nav).toHaveClass('rd-segmentos')
     expect(nav).toHaveAttribute('data-dias', String(dias))
   })
 })

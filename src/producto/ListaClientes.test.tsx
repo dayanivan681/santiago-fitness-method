@@ -17,12 +17,12 @@ it("la lista de clientes cuenta las sesiones del programa, no los días del perf
       <Coach servicio={servicio} base="/demo/coach" preview={vi.fn()} entrenar={vi.fn()} />
     </MemoryRouter>,
   );
-  const filaDe = async (nombre: string) =>
-    (await screen.findAllByText(nombre)).map((e) => e.closest("a.sfm-row")).find(Boolean)!;
+  const filaDe = async (nombre: string) => screen.findByRole("link", { name: new RegExp(nombre) });
   const fila = await filaDe("Alicia Rivera");
-  expect(fila).toHaveTextContent("5 sesiones · Programa publicado");
-  expect(fila).not.toHaveTextContent("4 días");
-  expect(await filaDe("Marcos Vega")).toHaveTextContent("4 sesiones · Programa publicado");
+  // El anillo compara con las sesiones del programa (5), no con los 4 días del perfil.
+  expect(fila).toHaveTextContent(/\d\/5 esta semana/);
+  expect(fila).not.toHaveTextContent("/4 esta semana");
+  expect(await filaDe("Marcos Vega")).toHaveTextContent(/\d\/4 esta semana/);
 });
 
 it("Ver todos los clientes también quita el filtro de pagos después de una búsqueda vacía", async () => {
@@ -31,7 +31,7 @@ it("Ver todos los clientes también quita el filtro de pagos después de una bú
       <Coach servicio={new ServicioCoach(true)} base="/demo/coach" preview={vi.fn()} entrenar={vi.fn()} />
     </MemoryRouter>,
   );
-  const pagos = await screen.findByRole("button", { name: "Pagos pendientes (2)" });
+  const pagos = await screen.findByRole("button", { name: "Pagos pendientes 2" });
   fireEvent.click(pagos);
   expect(screen.queryByText("Alicia Rivera")).not.toBeInTheDocument();
   fireEvent.change(screen.getByRole("textbox", { name: "Buscar cliente" }), { target: { value: "Alicia" } });
@@ -41,4 +41,18 @@ it("Ver todos los clientes también quita el filtro de pagos después de una bú
   expect(screen.getByText("Marcos Vega")).toBeInTheDocument();
   expect(pagos).toHaveAttribute("aria-pressed", "false");
   expect(screen.getByRole("textbox", { name: "Buscar cliente" })).toHaveValue("");
+});
+
+it("los filtros por estado cuentan y separan a los clientes", async () => {
+  render(
+    <MemoryRouter initialEntries={["/clientes"]}>
+      <Coach servicio={new ServicioCoach(true)} base="/demo/coach" preview={vi.fn()} entrenar={vi.fn()} />
+    </MemoryRouter>,
+  );
+  const sinPublicar = await screen.findByRole("button", { name: "Sin publicar 1" });
+  expect(screen.getByRole("button", { name: "Todos 3" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(sinPublicar);
+  expect(sinPublicar).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("Nora Díaz")).toBeInTheDocument();
+  expect(screen.queryByText("Alicia Rivera")).not.toBeInTheDocument();
 });
