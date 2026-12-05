@@ -487,7 +487,7 @@ trabaja y lo publica antes de que el otro continúe.
 - **Status:** active
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-11-23T13:52:50.272Z
+- **Última sincronización:** 2026-12-05T03:18:13.086Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,38 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-05T03:18:13.087Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Fusionar PR #20 (zod), #22 (MP4 coach) y #21 (reps clientes)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T02:31:56.688Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Bugs del repaso 2026-12-04 en dos PR en borrador. PR #21 (clientes): Enter en reps guarda el valor que muestra el campo (vacío = valor de entrada), y el aviso anómalo usa ese valor. PR #22 (coach): MP4 corto >5 MB va al recorte a GIF en vez de un error sin salida. Sin nota de novedades. Sin fusionar.
+- **Verificación:** npm test (PR21 1133/1133, PR22 1129/1129); npm run lint; npx tsc -b; npm run build
+- **Siguiente:** QA del orquestador de PR #21 y #22 y sí del dueño para fusionarlos por separado
+
+
+### 2026-12-05T02:28:37.772Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Arreglar 2 bugs del repaso 2026-12-04: reps con valor intermedio (clientes) y MP4 corto >5 MB sin recorte (coach), dos PR en borrador
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-11-23T13:54:39.142Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #20 en borrador (claude/zod-seguridad, 6d…): zod 4.5.4 → 4.6.7 para cerrar GHSA-mrhx-c7xc-m3w5 (alta). Solo cambia zod en package.json y package-lock.json. Sin nota de novedades (cambio interno). Sin fusionar ni desplegar.
+- **Verificación:** npm ci; npm test 1129/1129; npm run lint; npx tsc -b; npm run build; npm run test:http 115 PASS (runtime local aislado); npm audit --omit=dev: 0 vulnerabilidades
+- **Siguiente:** Orquestador hace QA del PR #20 y pide el sí del dueño para fusionar.
+
 
 ### 2026-11-23T13:52:50.273Z | claude-code | CLAIM
 - **Estado:** active
