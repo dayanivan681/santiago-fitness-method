@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** complete
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-05T03:18:13.086Z
+- **Última sincronización:** 2026-12-05T03:29:23.021Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-05T03:29:23.021Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Fusionados con el sí del dueño (confirmado también en el chat de Build): PR #20 zod 4.6.7 (a3f0712), PR #22 MP4 corto pesado al recorte (19c5e93), PR #21 Enter en reps guarda lo que muestra el campo (0e3f3b0). Los tres despliegues de Cloudflare Pages en main terminaron en success. npm audit --omit=dev en main: zod resuelto, pero queda 1 vulnerabilidad alta nueva en react-router 7.0.0-7.18.4 (fix disponible), fuera de alcance.
+- **Verificación:** npm test (main 1133/1133 en dos pasadas; una primera pasada justo tras npm ci dio 1 fallo intermitente); npm run lint; npx tsc -b; npm run build
+- **Siguiente:** QA en producción del orquestador; decidir con el dueño un PR para actualizar react-router
+
 
 ### 2026-12-05T03:18:13.087Z | claude-code | CLAIM
 - **Estado:** active
