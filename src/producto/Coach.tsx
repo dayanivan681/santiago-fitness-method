@@ -3,7 +3,7 @@ import { GuiaAyuda } from "./GuiaAyuda";
 import { contarBloques } from "../../shared/superseries";
 import { CopiarInvitacion } from "./CopiarInvitacion";
 import { SuscripcionCliente } from "./SuscripcionCliente";
-import { ContextoPagos, pagoPendiente, usePagos, type Pagos } from "./pagos-contexto";
+import { ContextoPagos, type Pagos } from "./pagos-contexto";
 import { Consejo } from "./Ayuda";
 import { useAyuda } from "./ayuda-contexto";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -15,7 +15,6 @@ import {
   useLocation,
   useNavigate,
   useParams,
-  useSearchParams,
 } from "react-router";
 import { ClienteApi } from "../nube/cloud";
 import {
@@ -36,10 +35,9 @@ import {
   ErrorVisible,
   Hoja,
   Icono,
-  Vacio,
 } from "./ui";
 import { EditorPlan } from "./EditorPlan";
-import { HoyCoach } from "./CoachHoy";
+import { ClientesRd, HoyCoachRd } from "../rediseno/CoachRd";
 import { AvisoNovedades } from "./Novedades";
 import { useNovedades } from "./useNovedades";
 import { FilaCliente } from "./FilaCliente";
@@ -115,6 +113,9 @@ export function Coach({
   // Al cambiar de pantalla (cliente recién creado, volver de un borrador) se
   // pregunta ya: no hay que esperar al temporizador. Sin cambios, el servidor contesta 304.
   const { pathname } = useLocation();
+  // Hoy y Clientes ya traen su propia cabecera con la marca (rediseño).
+  const resto = pathname.slice(base.length).replace(/\/+$/, "");
+  const pantallaRd = resto === "" || resto === "/clientes";
   useEffect(() => {
     // La actualización ocurre después de leer el repositorio externo, nunca
     // durante el efecto. El mismo lector atiende publicación y refresco periódico.
@@ -124,9 +125,9 @@ export function Coach({
   return (
     <ContextoPagos.Provider value={pagos}>
     <ContextoBiblioteca.Provider value={biblioteca}>
-    <div className="sfm-shell sfm-shell--coach">
-      <div className="sfm-brandbar">
-        <span className="sfm-coach-wordmark">SANTIAGO FM · COACH</span>
+    <div className="sfm-shell sfm-shell--coach sfm-rd-shell">
+      <div className={`sfm-brandbar${pantallaRd ? " sfm-brandbar--rd" : ""}`}>
+        {!pantallaRd && <span className="sfm-coach-wordmark">SANTIAGO FM · COACH</span>}
         <div className="sfm-brand-actions">
           {!servicio.demo && <GuiaAyuda base={base} permitirBienvenida={listo && !novedades.pendientes.length} clientes={clientes.length} />}
           {novedades.pendientes.length > 0 && <AvisoNovedades novedades={novedades.pendientes} cerrar={novedades.marcarVistas} />}
@@ -138,22 +139,24 @@ export function Coach({
           <Route
             index
             element={
-              <HoyCoach
+              <HoyCoachRd
                 clientes={clientes}
                 borradores={borradores}
                 base={base}
                 listo={listo}
+                servicio={servicio}
               />
             }
           />
           <Route
             path="clientes"
             element={
-              <ListaClientes
+              <ClientesRd
                 clientes={clientes}
                 borradores={borradores}
                 base={base}
                 listo={listo}
+                servicio={servicio}
               />
             }
           />
@@ -178,11 +181,12 @@ export function Coach({
           <Route
             path="*"
             element={
-              <HoyCoach
+              <HoyCoachRd
                 clientes={clientes}
                 borradores={borradores}
                 base={base}
                 listo={listo}
+                servicio={servicio}
               />
             }
           />
@@ -203,108 +207,6 @@ export function Coach({
     </div>
     </ContextoBiblioteca.Provider>
     </ContextoPagos.Provider>
-  );
-}
-function ListaClientes({
-  clientes,
-  borradores,
-  base,
-  listo,
-}: {
-  clientes: Cliente[];
-  borradores: Cambio[];
-  base: string;
-  listo: boolean;
-}) {
-  const [q, setQ] = useState("");
-  const pagos = usePagos();
-  // El filtro vive en la dirección: al quitarlo no debe volver con la recarga
-  // ni al reabrir la app instalada en esta pantalla.
-  const [parametros, setParametros] = useSearchParams();
-  const soloPagos = parametros.get("pagos") === "pendientes";
-  const setSoloPagos = (activo: boolean) => {
-    const siguientes = new URLSearchParams(parametros);
-    if (activo) siguientes.set("pagos", "pendientes");
-    else siguientes.delete("pagos");
-    setParametros(siguientes, { replace: true });
-  };
-  const conPagoPendiente = clientes.filter((c) => pagoPendiente(pagos.porCliente.get(c.perfil.id)));
-  const visibles = (pagos.disponibles && soloPagos ? conPagoPendiente : clientes).filter((c) =>
-    c.perfil.nombre
-      .toLocaleLowerCase("es")
-      .includes(q.trim().toLocaleLowerCase("es")),
-  );
-  return (
-    <>
-      <Cabecera
-        titulo="Clientes"
-        accion={
-          <Link
-            className="sfm-icon-button"
-            data-tour="nuevo" data-tour-action="abrir-alta" to={`${base}/nuevo`}
-            aria-label="Nuevo cliente"
-          >
-            <Icono nombre="mas" />
-          </Link>
-        }
-      />
-      <input
-        className="sfm-search"
-        data-tour="buscar-cliente" aria-label="Buscar cliente"
-        placeholder="Buscar una persona"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-      />
-      {pagos.disponibles && conPagoPendiente.length > 0 && (
-        <button className="sfm-chip" aria-pressed={soloPagos} onClick={() => setSoloPagos(!soloPagos)}>
-          Pagos pendientes ({conPagoPendiente.length})
-        </button>
-      )}
-      <div className="sfm-list">
-        {visibles.map((c) => (
-          <FilaCliente c={c} base={base} key={c.perfil.id} />
-        ))}
-      </div>
-      {listo && clientes.length > 0 && !visibles.length && (
-        <div role="status">
-          <Vacio
-            titulo="No encontramos esa persona"
-            detalle="Prueba con otro nombre o vuelve a ver todos tus clientes."
-          />
-          <button className="sfm-text-button" onClick={() => { setQ(""); setSoloPagos(false); }}>
-            Ver todos los clientes
-          </button>
-        </div>
-      )}
-      {listo && !clientes.length && (
-        <Vacio
-          titulo="Tu próximo proceso empieza aquí"
-          detalle="Da la bienvenida a tu primer cliente con un plan pensado para él."
-        />
-      )}
-      <Link className="sfm-secondary" data-tour="nuevo" data-tour-action="abrir-alta" to={`${base}/nuevo`}>
-        <Icono nombre="mas" /> {base.startsWith("/demo") ? "Crear cliente" : "Comenzar onboarding"}
-      </Link>
-      {borradores.length > 0 && (
-        <>
-          <div className="sfm-section-heading">
-            <h2>{base.startsWith("/demo") ? "Clientes por terminar" : "Onboarding en curso"}</h2>
-          </div>
-          {borradores.map((c) => (
-            <Link className="sfm-row" key={c.id} to={`${base}/nuevo/${c.id}`}>
-              <Avatar nombre={(c.datos as Alta).perfil.nombre} />
-              <span className="sfm-row-body">
-                <strong>{(c.datos as Alta).perfil.nombre}</strong>
-                <small>
-                  Borrador guardado · Paso {(c.datos as Alta).paso}/3
-                </small>
-              </span>
-              <Icono nombre="flecha" />
-            </Link>
-          ))}
-        </>
-      )}
-    </>
   );
 }
 function FichaCoach(props: Parameters<typeof FichaCliente>[0]) {
@@ -328,7 +230,20 @@ function FichaCliente({
 }) {
   const { clienteId } = useParams();
   const { ejercicios } = useBiblioteca();
-  const c = clientes.find((c) => c.perfil.id === clienteId);
+  const delServidor = clientes.find((c) => c.perfil.id === clienteId);
+  // Lo recién guardado se ve al momento, sin esperar a la recarga de la lista;
+  // en cuanto llega la lista nueva, manda el servidor.
+  const [recien, setRecien] = useState<{ plan?: Plan; perfil?: Perfil }>({});
+  const [listaVista, setListaVista] = useState(delServidor);
+  if (listaVista !== delServidor) {
+    setListaVista(delServidor);
+    setRecien({});
+  }
+  const c = delServidor && {
+    ...delServidor,
+    ...(recien.plan ? { plan: recien.plan } : {}),
+    ...(recien.perfil ? { perfil: recien.perfil } : {}),
+  };
   const [seccion, setSeccion] = useState(() => {
     const pedida = new URLSearchParams(location.search).get("seccion");
     return pedida === "actividad" || pedida === "suscripcion" ? pedida : "programa";
@@ -344,6 +259,10 @@ function FichaCliente({
   );
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  /** Qué guarda ahora mismo: el botón lo dice al momento. */
+  const [guardando, setGuardando] = useState<"publicar" | "borrador" | "perfil" | null>(null);
+  // El estado tarda un render en deshabilitar: el ref frena un doble toque.
+  const enCurso = useRef(false);
   const navegar = useNavigate();
   useEffect(() => {
     if (!clienteId) return;
@@ -386,9 +305,16 @@ function FichaCliente({
       ? guardado
       : undefined;
   const docPerfil = ultimos(cambios, "perfil").find((v) => v.id === clienteId);
+  /** Recargas tras guardar: en segundo plano, y el refresco periódico reintenta. */
+  function recargarDespues() {
+    void servicio.cambios(clienteId).then(setCambios).catch(() => {});
+    void actualizar().catch(() => {});
+  }
   async function guardar(publicar: boolean) {
-    if (!plan) return;
+    if (!plan || enCurso.current) return;
+    enCurso.current = true;
     setOcupado(true);
+    setGuardando(publicar ? "publicar" : "borrador");
     setError("");
     try {
       const valor = publicar
@@ -408,20 +334,42 @@ function FichaCliente({
         publicar ? cliente.revision : (guardado?.revision ?? 0),
         valor,
       );
+      if (publicar) setRecien((r) => ({ ...r, plan: valor as Plan }));
       setPlan(null);
       setMensaje(
         publicar
           ? "Programa publicado. El cliente lo recibirá automáticamente."
           : "Borrador guardado. El programa actual no ha cambiado.",
       );
-      setCambios(await servicio.cambios(clienteId));
-      await actualizar();
-
+      recargarDespues();
     } catch (e) {
       setError((e as Error).message);
     } finally {
+      enCurso.current = false;
       setOcupado(false);
+      setGuardando(null);
     }
+  }
+  function guardarPerfil(datos: Perfil) {
+    if (enCurso.current) return;
+    enCurso.current = true;
+    setOcupado(true);
+    setGuardando("perfil");
+    setError("");
+    void servicio
+      .guardar(cliente.perfil.id, "perfil", cliente.perfil.id, docPerfil?.revision ?? 0, datos)
+      .then(() => {
+        setRecien((r) => ({ ...r, perfil: datos }));
+        setPerfil(null);
+        setMensaje("Perfil guardado.");
+        recargarDespues();
+      })
+      .catch((e: Error) => setError(e.message))
+      .finally(() => {
+        enCurso.current = false;
+        setOcupado(false);
+        setGuardando(null);
+      });
   }
   async function invitar() {
     setOcupado(true);
@@ -508,7 +456,8 @@ function FichaCliente({
                 <EditorPlan plan={plan} perfil={c.perfil} onChange={setPlan} />
                 <div className="sfm-form-footer">
                   <button
-                    className="sfm-primary"
+                    className={guardando === "publicar" ? "sfm-primary boton-trabajando" : "sfm-primary"}
+                    aria-busy={guardando === "publicar"}
                     disabled={
                       ocupado ||
                       !ValidarPlan.safeParse({
@@ -519,14 +468,15 @@ function FichaCliente({
                     }
                     data-tour="publicar-plan" onClick={() => void guardar(true)}
                   >
-                    Revisado · Publicar programa
+                    {guardando === "publicar" ? "Publicando…" : "Revisado · Publicar programa"}
                   </button>
                   <button
-                    className="sfm-secondary"
+                    className={guardando === "borrador" ? "sfm-secondary boton-trabajando" : "sfm-secondary"}
+                    aria-busy={guardando === "borrador"}
                     disabled={ocupado}
                     data-tour="guardar-plan" onClick={() => void guardar(false)}
                   >
-                    Guardar borrador
+                    {guardando === "borrador" ? "Guardando…" : "Guardar borrador"}
                   </button>
                 </div>
               </>
@@ -741,28 +691,13 @@ function FichaCliente({
                   ))}
                 </details>
                 <button
-                  data-tour="guardar-perfil" className="sfm-primary"
+                  data-tour="guardar-perfil"
+                  className={guardando === "perfil" ? "sfm-primary boton-trabajando" : "sfm-primary"}
+                  aria-busy={guardando === "perfil"}
                   disabled={ocupado}
-                  onClick={() => {
-                    setOcupado(true);
-                    void servicio
-                      .guardar(
-                        c.perfil.id,
-                        "perfil",
-                        c.perfil.id,
-                        docPerfil?.revision ?? 0,
-                        perfil,
-                      )
-                      .then(() => {
-                        setPerfil(null);
-
-                        return actualizar();
-                      })
-                      .catch((e) => setError(e.message))
-                      .finally(() => setOcupado(false));
-                  }}
+                  onClick={() => guardarPerfil(perfil)}
                 >
-                  Guardar perfil
+                  {guardando === "perfil" ? "Guardando…" : "Guardar perfil"}
                 </button>
               </>
             ) : (

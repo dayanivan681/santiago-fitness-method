@@ -21,7 +21,11 @@ import type { Ejercicio } from '../../dominio/tipos'
 import { repositorio as repositorioPorDefecto } from '../../aplicacion/repositorio'
 import type { Repositorio } from '../../datos/repositorio'
 import type { Memoria } from '../../aplicacion/memoria'
-import { Icono } from '../../producto/ui'
+import { LETRAS_DIA, diasDeLaSemana, isoLocal } from '../../rediseno/fechas'
+import { IconoRd } from '../../rediseno/ui'
+import { numero } from '../../rediseno/formato'
+import { useLiveQuery } from '../../nube/eventos'
+import { aPesoRegistradoLb } from '../../dominio/carga'
 
 interface Props {
   readonly repositorio?: Repositorio
@@ -54,16 +58,22 @@ export function EntrenamientoHoy({
   const enCurso = Boolean(sesionDeHoy && !sesionDeHoy.completadaEn)
   const terminada = Boolean(sesionDeHoy?.completadaEn)
 
+  const frecuencia = Math.max(1, participante.frecuenciaEntrenamiento || 1)
+  const numeroSesion = Math.min(frecuencia, datos.sesionesSemana + (terminada ? 0 : 1))
+  const minutos = Math.round(
+    ejerciciosDelDia.reduce((t, e) => t + e.slot.seriesObjetivo * (45 + (e.slot.descansoSegundos || 90)), 0) / 60 / 5,
+  ) * 5
+  const primero = ejerciciosDelDia[0]?.ejercicio
+  const media = primero ? (primero.animacion && primero.formatoAnimacion !== 'mp4' ? primero.animacion : primero.imagen) : undefined
+
   return (
     <>
-      <div className="contenido sfm-today">
-        {/* Hasta 5 días caben todos a la vista (no hay que descubrir que la fila se desliza); con 6 o 7 se desplaza. */}
-        <nav className="filtros filtros--dias" data-dias={plantillas.length} aria-label="Día de entrenamiento">
+      <div className="contenido sfm-today sfm-rd sfm-rd--incrustado">
+        <nav className="rd-segmentos" data-dias={plantillas.length} aria-label="Día de entrenamiento">
           {plantillas.map((opcion) => (
             <button
               key={opcion.id}
               type="button"
-              className={opcion.id === plantilla.id ? 'filtro filtro--activo' : 'filtro'}
               aria-pressed={opcion.id === plantilla.id}
               onClick={() => elegirPlantilla(opcion.id)}
             >
@@ -72,86 +82,96 @@ export function EntrenamientoHoy({
           ))}
         </nav>
 
-        <section className="sfm-routine-card" data-tour="sesion-hoy" aria-labelledby="sesion-hoy-titulo">
-          {ejerciciosDelDia.length > 0 && <img className="sfm-routine-photo" src={ejerciciosDelDia[0].ejercicio.imagen} alt="" />}
-          <div className="sfm-routine-body">
-            <header className="pantalla">
-              <h2 id="sesion-hoy-titulo" className="sfm-today-title">{plantilla.nombre}</h2>
-              {ejerciciosDelDia.length > 0 && <p className="pantalla__sub">{ejerciciosDelDia.length} ejercicios · {seriesObjetivo} series</p>}
-            </header>
+        <section className="rd-tarjeta rd-sesion" data-tour="sesion-hoy" aria-labelledby="sesion-hoy-titulo">
+          {media && <img className="rd-sesion-media" src={media} alt={`${primero!.nombre} en movimiento`} />}
+          <div className="rd-sesion-cuerpo">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span className="rd-kicker">
+                {terminada ? 'Sesión terminada hoy' : `Sesión ${numeroSesion} de ${frecuencia} esta semana`}
+              </span>
+              <h2 id="sesion-hoy-titulo">{plantilla.nombre}</h2>
+            </div>
             {ejerciciosDelDia.length === 0 ? <p className="aviso">
               {plantilla.nombre} todavía no tiene ejercicios definidos. Tu coach está preparando esta sesión.
-            </p> : <button type="button" data-tour="comenzar" className="accion accion--principal sfm-routine-start" onClick={onComenzar}>
-              <Icono nombre="comenzar" size={20} />
-              <span>{enCurso ? `Continuar · ${seriesHechas} de ${seriesObjetivo} series`
-                : terminada ? 'Volver al entrenamiento' : 'Comenzar entrenamiento'}</span>
-            </button>}
+            </p> : <>
+              <div className="rd-cifras" role="group" aria-label={`${ejerciciosDelDia.length} ejercicios · ${seriesObjetivo} series · unos ${minutos} minutos`}>
+                <div><strong className="rd-num">{ejerciciosDelDia.length}</strong><span>ejercicios</span></div>
+                <div><strong className="rd-num">{seriesObjetivo}</strong><span>series</span></div>
+                <div><strong className="rd-num">~{minutos}</strong><span>minutos</span></div>
+              </div>
+              <button type="button" data-tour="comenzar" className="rd-principal" onClick={onComenzar}>
+                <IconoRd nombre="play" size={18} />
+                <span>{enCurso ? `Continuar · ${seriesHechas} de ${seriesObjetivo} series`
+                  : terminada ? 'Volver al entrenamiento' : 'Comenzar entrenamiento'}</span>
+              </button>
+            </>}
           </div>
         </section>
-        <div className="semana-sesiones">
-          <p><span>Semana</span><span>{datos.sesionesSemana} de {participante.frecuenciaEntrenamiento} sesiones</span></p>
-          <div role="progressbar" aria-label="Sesiones de la semana" aria-valuemin={0}
-            aria-valuemax={participante.frecuenciaEntrenamiento}
-            aria-valuenow={Math.min(datos.sesionesSemana, participante.frecuenciaEntrenamiento)}
-            aria-valuetext={`${datos.sesionesSemana} de ${participante.frecuenciaEntrenamiento} sesiones`}>
-            <span style={{ transform: `scaleX(${Math.min(1, datos.sesionesSemana / Math.max(1, participante.frecuenciaEntrenamiento))})` }} />
-          </div>
-        </div>
+
+        <SemanaDelCliente repositorio={repositorio} participanteId={participante.id}
+          hechas={datos.sesionesSemana} frecuencia={participante.frecuenciaEntrenamiento} />
 
         {ejerciciosDelDia.length > 0 && (
           <>
             {terminada && (
-              <p className="nota nota--hecho" style={{ marginTop: 12 }}>
+              <p className="rd-aviso">
                 Sesión terminada. Lo registrado ya está en el historial.
               </p>
             )}
 
-            <h2 className="grupo__titulo">Tu sesión, paso a paso</h2>
-            <div className="grupo grupo--pleno">
+            <section className="rd-seccion">
+            <h2 className="rd-h2">Tu sesión, paso a paso</h2>
+            <ol className="rd-lista">
               {bloquesDe(ejerciciosDelDia.map((e) => e.slot)).map((bloque) => {
                 const enGrupo = Boolean(bloque.grupo && bloque.indices.length > 1)
                 const filas = bloque.indices.map((indice, posicion) => {
                   const ejercicioDelDia = ejerciciosDelDia[indice]
                   const prefijo = enGrupo ? `${bloque.grupo}${posicion + 1} · ` : ''
                   const hechas = ejercicioDelDia.seriesDeHoy.length
+                  const ultima = ejercicioDelDia.referencias.ultimaSesion[0]
+                  const ultimaRegistrada = ultima
+                    ? aPesoRegistradoLb(ultima.cargaTotalLb, ejercicioDelDia.ejercicio)
+                    : undefined
+                  const siguientePendiente = !terminada && hechas < ejercicioDelDia.slot.seriesObjetivo &&
+                    ejerciciosDelDia.findIndex((e) => e.seriesDeHoy.length < e.slot.seriesObjetivo) === indice
                 return (
-                  <div className="fila" key={ejercicioDelDia.ejercicio.id}>
-                    {/* Petición del coach: un cuadro al lado de cada ejercicio que el
-                        participante toca para ver cómo se hace, antes de empezar. */}
+                  <li className="rd-fila" key={ejercicioDelDia.ejercicio.id}>
+                    <span className="rd-paso-num rd-num">{String(indice + 1).padStart(2, '0')}</span>
+                    {/* Petición del coach: tocar el ejercicio enseña cómo se hace. El boceto
+                        quita la miniatura; la fila entera abre la ficha. */}
                     <button
                       type="button"
-                      className="sfm-exercise-thumb sfm-exercise-thumb--boton"
+                      className="rd-fila-cuerpo rd-fila-boton"
                       aria-label={`Ver ${ejercicioDelDia.ejercicio.nombre}`}
                       onClick={() => setFichaDe(ejercicioDelDia.ejercicio)}
                     >
-                      <img src={ejercicioDelDia.ejercicio.imagen} alt="" loading="lazy"/>
-                      <span aria-hidden="true"><Icono nombre="abrir" size={14} /></span>
+                      <strong>{ejercicioDelDia.ejercicio.nombre}</strong>
+                      <small className="rd-num">
+                        {prefijo}{ejercicioDelDia.slot.seriesObjetivo} × {ejercicioDelDia.slot.repMin}–{ejercicioDelDia.slot.repMax}
+                        {ultimaRegistrada !== undefined &&
+                          ` · última vez ${numero(ultimaRegistrada)} ${ejercicioDelDia.ejercicio.tipoCarga === 'porLado' ? 'lb/lado' : 'lb'}`}
+                      </small>
                     </button>
-                    <span className="fila__cuerpo">
-                      <span className="fila__titulo">{ejercicioDelDia.ejercicio.nombre}</span>
-                      <span className="fila__detalle">
-                        {prefijo}{ejercicioDelDia.slot.seriesObjetivo} series ·{' '}
-                        {ejercicioDelDia.slot.repMin}–{ejercicioDelDia.slot.repMax} reps
-                      </span>
-                    </span>
                     {hechas > 0 && (
-                      <span className="fila__valor">
+                      <span className="rd-estado rd-estado--neutro rd-num">
                         {hechas}/{ejercicioDelDia.slot.seriesObjetivo}
                       </span>
                     )}
-                  </div>
+                    {siguientePendiente && hechas === 0 && <span className="rd-punto" aria-hidden="true" />}
+                  </li>
                 )
                 })
                 if (!enGrupo) return filas
                 const etiqueta = `${nombreDeGrupo(bloque.indices.length)} ${bloque.grupo}`
                 return (
-                  <div className="superserie" role="group" aria-label={etiqueta} key={`grupo-${bloque.indices[0]}`}>
+                  <li className="superserie" role="group" aria-label={etiqueta} key={`grupo-${bloque.indices[0]}`}>
                     <span className="superserie__etiqueta">{etiqueta}</span>
-                    {filas}
-                  </div>
+                    <ol className="rd-lista rd-lista--grupo">{filas}</ol>
+                  </li>
                 )
               })}
-            </div>
+            </ol>
+            </section>
           </>
         )}
         {consejo && <div className="sfm-client-advice">{consejo}</div>}
@@ -166,5 +186,43 @@ export function EntrenamientoHoy({
         />
       )}
     </>
+  )
+}
+
+/** Tu semana: un círculo por día, hechos en verde, hoy marcado y el resto por venir. */
+function SemanaDelCliente({ repositorio, participanteId, hechas, frecuencia }: {
+  repositorio: Repositorio
+  participanteId: string
+  hechas: number
+  frecuencia: number
+}) {
+  const sesiones = useLiveQuery(() => repositorio.listarSesiones(participanteId), [repositorio, participanteId])
+  const dias = diasDeLaSemana()
+  const hoy = isoLocal(new Date())
+  const hechosPorDia = new Set((sesiones ?? []).filter((s) => s.completadaEn).map((s) => s.fecha))
+  return (
+    <section className="rd-tarjeta rd-semana" aria-label="Tu semana">
+      <div className="rd-seccion-titulo">
+        <h2 className="rd-h2">Tu semana</h2>
+        <span className="rd-suave rd-num" style={{ fontSize: 14 }}>{hechas} de {frecuencia} sesiones</span>
+      </div>
+      <div role="progressbar" aria-label="Sesiones de la semana" aria-valuemin={0}
+        aria-valuemax={frecuencia} aria-valuenow={Math.min(hechas, frecuencia)}
+        aria-valuetext={`${hechas} de ${frecuencia} sesiones`} className="rd-semana-dias">
+        {dias.map((fecha, i) => {
+          const hecho = hechosPorDia.has(fecha)
+          const esHoy = fecha === hoy
+          const clase = hecho ? 'rd-dia rd-dia--hecho' : esHoy ? 'rd-dia rd-dia--hoy' : fecha > hoy ? 'rd-dia rd-dia--futuro' : 'rd-dia'
+          return (
+            <div key={fecha} className={esHoy ? 'rd-hoy' : ''}>
+              <span className={clase}>
+                {hecho ? <IconoRd nombre="check" size={16} /> : esHoy ? Number(fecha.slice(8)) : null}
+              </span>
+              <span>{LETRAS_DIA[i]}</span>
+            </div>
+          )
+        })}
+      </div>
+    </section>
   )
 }

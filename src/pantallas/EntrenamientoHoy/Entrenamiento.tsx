@@ -32,6 +32,7 @@ import type { ClaveDeBorrador } from '../../logica/borrador'
 import { useMemoria, type Memoria } from '../../aplicacion/memoria'
 import type { EjercicioDelDia } from '../../aplicacion/useEntrenamiento'
 import { ErrorVisible, Icono } from '../../producto/ui'
+import { IconoRd } from '../../rediseno/ui'
 import { ResumenSesion } from './ResumenSesion'
 import { pasoPendiente, posicionEnGrupo, siguienteTrasGuardar } from '../../../shared/superseries'
 import { conTransicion } from '../../aplicacion/transiciones'
@@ -237,7 +238,7 @@ export function Entrenamiento({
         </button>
         <span className="entreno__contexto">
           <span className="entreno__dia">{identidadVisible?plantilla.nombre:item.ejercicio.nombre}</span>
-          <span className="entreno__paso">
+          <span className={grupo ? 'entreno__paso' : 'entreno__paso rd-oculto'}>
             {grupo
               ? `${grupo.nombre} ${grupo.grupo} · Ronda ${ronda} de ${item.slot.seriesObjetivo}`
               : `Ejercicio ${indice + 1} de ${ejerciciosDelDia.length}`}
@@ -254,7 +255,7 @@ export function Entrenamiento({
           onClick={() => setListaAbierta(true)}
           aria-label="Ejercicios del día"
         >
-          <Icono nombre="opciones" />
+          <IconoRd nombre="lista" />
         </button>
       </header>
 

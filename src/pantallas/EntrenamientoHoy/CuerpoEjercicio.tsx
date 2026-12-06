@@ -14,7 +14,7 @@
 import { segunCantidad } from '../../logica/plural'
 import { useEffect,useRef } from 'react'
 import { describirSerie, resumirUltimaVez } from '../../logica/ultimaVez'
-import { etiquetaCarga, etiquetaEquipo } from '../../dominio/etiquetas'
+import { NOMBRE_MUSCULO, etiquetaCarga, etiquetaEquipo } from '../../dominio/etiquetas'
 import { FilaSerie } from './FilaSerie'
 import { ETIQUETA_SUGERENCIA, type Sugerencia } from '../../logica/sugerencia'
 import type { ClaveDeBorrador } from '../../logica/borrador'
@@ -104,10 +104,13 @@ export function CuerpoEjercicio({
   return (
     <section className="entreno__ejercicio">
       <header ref={identidad} className="entreno__identidad">
-        <button type="button" className="sfm-workout-image" onClick={onAbrirFicha} aria-label="Ver ficha del ejercicio"><img src={ejercicio.imagen} alt=""/><span>Ver ejercicio <Icono nombre="abrir" size={14} /></span></button>
+        <button type="button" className="sfm-workout-image" onClick={onAbrirFicha} aria-label="Ver ficha del ejercicio"><img src={ejercicio.animacion && ejercicio.formatoAnimacion !== 'mp4' ? ejercicio.animacion : ejercicio.imagen} alt=""/><span>Ver ejercicio <Icono nombre="abrir" size={14} /></span></button>
         <span className={`ejercicio__tag tinta--${slot.estimulo}`}>
           <span className={`ejercicio__punto punto--${slot.estimulo}`} />
           {ETIQUETA_ESTIMULO[slot.estimulo]}
+          <span className="ejercicio__musculos">
+            {' · '}{[ejercicio.musculoPrimario, ...ejercicio.musculosSecundarios].slice(0, 2).map((m) => NOMBRE_MUSCULO[m]).join(' · ')}
+          </span>
           {/* Cambio de un día: que se vea, o parecería que la plantilla cambió. */}
           {item.soloHoy && <span className="ejercicio__marca">Sólo hoy</span>}
         </span>

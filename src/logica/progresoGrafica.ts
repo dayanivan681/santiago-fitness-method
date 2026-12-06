@@ -2,6 +2,7 @@ import type { SesionDelHistorial } from '../aplicacion/useHistorial'
 import { aComparable } from '../dominio/serie'
 import { formatearRir } from '../dominio/rir'
 import { esEfectiva, type Ejercicio } from '../dominio/tipos'
+import { aCargaTotalLb, type PerfilCarga } from '../dominio/carga'
 
 export interface PuntoProgreso {
   readonly fecha: string
@@ -105,4 +106,39 @@ export function ejercicioMasReciente(
   const clave = (x: (typeof series)[number]) => `${x.fecha}|${x.instante ?? ''}|${String(x.numeroSerie).padStart(4, '0')}`
   return series.reduce<(typeof series)[number] | undefined>((mejor, x) => (!mejor || clave(x) > clave(mejor) ? x : mejor), undefined)
     ?.ejercicioId
+}
+
+/**
+ * Con qué ejercicio abre Progreso: el principal del programa que más ha
+ * progresado. «Principal» es el primero de cada día (el básico con el que se
+ * abre la sesión); entre ellos gana el que más libras ha subido su mejor
+ * serie, en carga total (lo de cada lado cuenta doble), con al menos dos
+ * sesiones. En libras y no en proporción: el porcentaje premiaba los pesos
+ * pequeños (20→25 lb es +25 %, 120→145 lb/lado sólo +21 %). Empate: el del
+ * día que va antes. Si ninguno tiene dos sesiones, no hay elección.
+ */
+export function ejercicioPrincipal(
+  dias: readonly { readonly orden: number; readonly slots: readonly { readonly orden: number; readonly ejercicioId: string }[] }[],
+  historial: ReadonlyMap<string, readonly { readonly fecha: string; readonly pesoRegistradoLb: number; readonly esCalentamiento?: boolean }[]>,
+  perfiles: ReadonlyMap<string, PerfilCarga> = new Map(),
+): string | undefined {
+  const candidatos = [...new Set([...dias].sort((a, b) => a.orden - b.orden)
+    .map(d => [...d.slots].sort((a, b) => a.orden - b.orden)[0]?.ejercicioId)
+    .filter((id): id is string => Boolean(id)))]
+  let elegido: string | undefined
+  let mejor = -Infinity
+  for (const id of candidatos) {
+    const perfil = perfiles.get(id)
+    const total = (lb: number) => (perfil ? aCargaTotalLb(lb, perfil) : lb)
+    const porFecha = new Map<string, number>()
+    for (const s of historial.get(id) ?? []) {
+      if (s.esCalentamiento) continue
+      porFecha.set(s.fecha, Math.max(porFecha.get(s.fecha) ?? -Infinity, total(s.pesoRegistradoLb)))
+    }
+    const fechas = [...porFecha.keys()].sort()
+    if (fechas.length < 2) continue
+    const subida = porFecha.get(fechas[fechas.length - 1]!)! - porFecha.get(fechas[0]!)!
+    if (subida > mejor) { mejor = subida; elegido = id }
+  }
+  return elegido
 }
