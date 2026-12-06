@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** complete
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-06T16:00:19.580Z
+- **Última sincronización:** 2026-12-06T16:13:28.041Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-06T16:13:28.041Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Revisión automática en GitHub Actions: PR #26 (claude/ci-github-actions, a1563b4) abierta sin fusionar. .github/workflows/revision.yml corre npm ci, npm test, npm run lint y npm run build con Node 24 en cada push y PR; sin secretos, solo lectura, no despliega. Primera ejecución en Linux en verde (push y PR, ~2 min): 134 archivos de prueba, lint 0 avisos, build. Ninguna prueba queda fuera.
+- **Verificación:** GitHub Actions run 47670350541 (push) y 47670351412 (pull_request) success; simulación limpia local; QA local en los 8 tamaños
+- **Siguiente:** Dueño: decidir si fusiona la PR #26
+
 
 ### 2026-12-06T16:00:19.580Z | claude-code | CLAIM
 - **Estado:** active
