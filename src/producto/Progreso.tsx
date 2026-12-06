@@ -1,6 +1,5 @@
 import { Esqueleto } from "../componentes/Esqueleto";
 import { useEffect, useState } from "react";
-import { segunCantidad } from "../logica/plural";
 import type { Cambio } from "../../shared/v2/contratos";
 import type { Repositorio } from "../datos/repositorio";
 import { fechaDeHoy } from "../datos/repositorio";
@@ -9,7 +8,7 @@ import type {
   SerieRegistrada,
   Sesion,
 } from "../dominio/tipos";
-import { useLiveQuery } from "../nube/eventos";
+import { siCambia, useLiveQuery } from "../nube/eventos";
 import { ClienteApi, type ConexionCloud } from "../nube/cloud";
 import { useBiblioteca } from "./contextoBiblioteca";
 import { GraficaProgreso } from "../componentes/GraficaProgreso";
@@ -17,16 +16,24 @@ import { ejercicioMasReciente, puntosDeProgreso } from "../logica/progresoGrafic
 import { Historial } from "../pantallas/Historial/Historial";
 import { Cabecera, ErrorVisible, FechaBonita, Hoja, Icono, Vacio } from "./ui";
 import { ultimos } from "./servicio";
+import { segunCantidad } from "../logica/plural";
 import { ETIQUETA_CARGA, etiquetaCarga } from "../dominio/etiquetas";
 import { Importaciones } from "./Importaciones";
+import { PantallaRd } from "../rediseno/ui";
+import { ResumenProgresoRd } from "../rediseno/ProgresoRd";
+import { resumirSesion } from "../logica/resumenSesion";
+import { numero } from "../rediseno/formato";
 export function ProgresoCliente({
   repo,
   conexion,
   conCabecera = true,
+  inicio,
 }: {
   repo: Repositorio;
   conexion?: ConexionCloud;
   conCabecera?: boolean;
+  /** Ruta de Hoy, para el botón del estado vacío. */
+  inicio?: string;
 }) {
   const [seccion, setSeccion] = useState("historial");
   const [agregar, setAgregar] = useState(false);
@@ -80,23 +87,11 @@ export function ProgresoCliente({
     <>
       {conCabecera && <Cabecera titulo="Progreso" />}
       {conexion && <Importaciones api={conexion.api} />}
-      <div className="sfm-metrics sfm-metrics--two">
-        <div>
-          <strong>{datos.sesiones.filter((s) => s.completadaEn).length}</strong>
-          <span>
-            {segunCantidad(
-              datos.sesiones.filter((s) => s.completadaEn).length,
-              "Entrenamiento completado",
-              "Entrenamientos completados",
-            )}
-          </span>
-        </div>
-        <div>
-          <strong>{datos.medidas.length}</strong>
-          <span>{segunCantidad(datos.medidas.length, "Registro de medidas", "Registros de medidas")}</span>
-        </div>
-      </div>
-      <div className="sfm-segmentos">
+      <PantallaRd>
+        <ResumenProgresoRd repo={repo} sesiones={datos.sesiones}
+          inicio={inicio} />
+      </PantallaRd>
+      <div className="sfm-segmentos sfm-segmentos--rd">
         {[
           ["historial", "Historial"],
           ["medidas", "Medidas"],
@@ -128,6 +123,7 @@ export function ProgresoCliente({
             <ListaSesiones
               sesiones={datos.sesiones}
               obtenerSeries={(id) => repo.listarSeriesDeSesion(id)}
+              limite={3}
             />
           )}
         </>
@@ -318,18 +314,38 @@ function ProgresoPorEjercicioCoach({ sesiones, series }: { sesiones: Sesion[]; s
       {entrenados.map(e => <button key={e.id} type="button" className={e.id === ejercicio.id ? 'filtro filtro--activo' : 'filtro'} aria-pressed={e.id === ejercicio.id} onClick={() => elegir(e.id)}>{e.nombre}</button>)}
     </nav>
     <GraficaProgreso key={ejercicio.id} puntos={puntosDeProgreso(sesionesDelEjercicio, ejercicio)} />
-    <ListaSesiones sesiones={sesiones.filter(s => sesionesDelEjercicio.some(h => h.series.some(serie => serie.sesionId === s.id)))} obtenerSeries={async id => series.filter(s => s.sesionId === id && s.ejercicioId === ejercicio.id)} />
+    <ListaSesiones resumen={false} sesiones={sesiones.filter(s => sesionesDelEjercicio.some(h => h.series.some(serie => serie.sesionId === s.id)))} obtenerSeries={async id => series.filter(s => s.sesionId === id && s.ejercicioId === ejercicio.id)} />
   </>;
 }
 
-function ListaSesiones({
+export function ListaSesiones({
   sesiones,
   obtenerSeries,
+  resumen = true,
+  limite,
 }: {
   sesiones: Sesion[];
   obtenerSeries: (id: string) => Promise<SerieRegistrada[]>;
+  /** Cuántas sesiones enseñar antes de «Ver todo». Sin límite, todas. */
+  limite?: number;
+  /** Series, minutos y «Completa». Fuera cuando las series son de un solo ejercicio. */
+  resumen?: boolean;
 }) {
   const { ejercicios } = useBiblioteca();
+  const [todas, setTodas] = useState(false);
+  const recortar = limite !== undefined && !todas && sesiones.length > limite;
+  const [seriesPorSesion, setSeriesPorSesion] = useState<ReadonlyMap<string, SerieRegistrada[]>>(new Map());
+  const claves = sesiones.map((s) => `${s.id}:${s.completadaEn ?? ""}`).join("|");
+  useEffect(() => {
+    if (!resumen) return;
+    let vigente = true;
+    void Promise.all(sesiones.map(async (s) => [s.id, await obtenerSeries(s.id)] as const)).then((pares) => {
+      if (vigente) setSeriesPorSesion(new Map(pares));
+    });
+    return () => { vigente = false; };
+    // `claves` resume las sesiones; `obtenerSeries` cambia en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [claves, resumen]);
   const equipoDe = (id: string) => ejercicios.find((e) => e.id === id)?.equipo;
   const [detalle, setDetalle] = useState<{
     sesion: Sesion;
@@ -346,6 +362,7 @@ function ListaSesiones({
         <div className="sfm-list">
           {[...sesiones]
             .sort((a, b) => b.fecha.localeCompare(a.fecha))
+            .slice(0, recortar ? limite : undefined)
             .map((s) => (
               <button
                 data-tour="sesion-historial" className="sfm-row sfm-history-row"
@@ -364,16 +381,33 @@ function ListaSesiones({
                     })}
                   </small>
                 </span>
-                <span className="sfm-row-body">
-                  <strong>{s.prescripcion?.nombre ?? "Entrenamiento"}</strong>
-                  <small>
-                    {s.completadaEn ? "Completado" : "En curso"} ·{" "}
-                    {s.fecha.slice(0, 4)}
-                  </small>
-                </span>
-                <Icono nombre="flecha" />
+                {(() => {
+                  const r = resumen && seriesPorSesion.get(s.id) ? resumirSesion(s, seriesPorSesion.get(s.id)!) : null;
+                  return (
+                    <>
+                      <span className="sfm-row-body">
+                        <strong>{s.prescripcion?.nombre ?? "Entrenamiento"}</strong>
+                        <small className="rd-num">
+                          {r
+                            ? `${segunCantidad(r.hechas, "1 serie", `${r.hechas} series`)}${r.minutos ? ` · ${r.minutos} min` : ""}`
+                            : `${s.completadaEn ? "Completado" : "En curso"} · ${s.fecha.slice(0, 4)}`}
+                        </small>
+                      </span>
+                      {!r ? <Icono nombre="flecha" />
+                        : !s.completadaEn ? <span className="sfm-estado-sesion">En curso</span>
+                          : r.porcentaje >= 100
+                            ? <span className="sfm-estado-sesion sfm-estado-sesion--completa"><Icono nombre="check" />Completa</span>
+                            : <span className="sfm-estado-sesion rd-num">{r.porcentaje} %</span>}
+                    </>
+                  );
+                })()}
               </button>
             ))}
+          {limite !== undefined && sesiones.length > limite && (
+            <button className="sfm-text-button rd-ver-todo" onClick={() => setTodas(!todas)}>
+              {todas ? "Ver menos" : `Ver todo (${sesiones.length})`}
+            </button>
+          )}
         </div>
       )}
       {detalle && (
@@ -399,7 +433,7 @@ function ListaSesiones({
                   <div className="sfm-set-history" key={s.id}>
                     <span>{s.numeroSerie}</span>
                     <strong>
-                      {s.pesoRegistradoLb}{" "}
+                      {numero(s.pesoRegistradoLb)}{" "}
                       <small>
                         {s.carga?.tipoCarga === "porLado" ? "lb/lado" : "lb"}
                       </small>{" "}
@@ -417,7 +451,7 @@ function ListaSesiones({
                         </summary>
                         {s.correcciones.map((c, i) => (
                           <p key={i}>
-                            {c.pesoRegistradoLb}{" "}
+                            {numero(c.pesoRegistradoLb)}{" "}
                             {s.carga?.tipoCarga === "porLado"
                               ? "lb/lado"
                               : "lb"}{" "}
@@ -479,9 +513,11 @@ export function Fotos({
           .then((r) => {
             if (vivo)
               setFotos(
-                r.medios
-                  .filter((f) => f.tipo === tipo)
-                  .sort((a, b) => b.creado_en - a.creado_en),
+                siCambia(
+                  r.medios
+                    .filter((f) => f.tipo === tipo)
+                    .sort((a, b) => b.creado_en - a.creado_en),
+                ),
               );
           })
           .catch((e) => {

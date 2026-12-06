@@ -47,7 +47,9 @@ describe('entrenar es un modo, no la pantalla de inicio', () => {
     const nav = APP.slice(APP.indexOf('<nav'))
     expect(nav).toContain('Navegación del cliente')
     expect(nav).toContain('NavLink')
-    expect(APP).not.toContain('!entrenando &&')
+    // Al entrenar sólo se esconde la cabecera de la pestaña, nunca la barra.
+    expect(APP).not.toMatch(/entrenando\s*&&\s*\(?\s*<nav/)
+    for (const m of APP.matchAll(/!entrenando && (<\w+)/g)) expect(m[1]).toBe('<header')
   })
 })
 

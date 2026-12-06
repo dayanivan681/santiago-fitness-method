@@ -147,19 +147,81 @@ export function paginaLogin(error = false, google = false): Response {
        <label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required>
        <label for="clave">Contraseña</label><input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
        <button type="submit">Entrar</button></form>`
-  return respuesta(envolver('Entrar · Santiago Fitness Method',
-    `<div class="barra"></div><p class="marca">Santiago Fitness Method</p><h1>Entra a tu cuenta</h1>
+  return respuesta(envolverEntrada('Entrar · Santiago Fitness Method',
+    `<h1>Entra a tu cuenta</h1>
+     <p class="lema">Tu entrenamiento. Tu proceso.</p>
      ${error ? '<p class="error" role="alert">No pudimos entrar. Revisa tu email y tu contraseña, o inténtalo de nuevo en unos minutos.</p>' : ''}
      ${google
-       ? `<a class="boton-principal" href="/auth/google?origen=entrar">Continuar con Google</a>
+       ? `<a class="boton-principal" href="/auth/google?origen=entrar"><span class="logo-google" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Continuar con Google</a>
      <details class="con-email"${error ? ' open' : ''}><summary>Entrar con email</summary>${formulario}</details>`
        : formulario}
      <p class="ayuda">¿Olvidaste tu contraseña? Pídele a tu coach un enlace nuevo.</p>
-     <p class="pie"><a href="/demo">Explorar la demo</a> · <a href="/admin">Soy el coach</a></p>`, true), error ? 401 : 200, {
-       'Content-Security-Policy': `${CSP_FORMULARIO}; img-src 'self'; manifest-src 'self'`,
+     <p class="pie"><a href="/demo">Explorar la demo</a><a href="/admin">Soy el coach</a></p>`), error ? 401 : 200, {
+       'Content-Security-Policy': `${CSP_FORMULARIO}; img-src 'self'; font-src 'self'; manifest-src 'self'`,
        // Safari envía Origin:null en el POST si la página usa no-referrer.
        'Referrer-Policy': 'strict-origin',
      })
+}
+
+/**
+ * Entrar con el diseño del rediseño: foto de fondo del gimnasio, marca arriba
+ * y el panel abajo. Sin degradados ni sombras; el rojo sólo en la acción
+ * principal. Sin JavaScript (la CSP no lo permite).
+ */
+function envolverEntrada(titulo: string, cuerpo: string): string {
+  return `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="${FONDO}">
+<meta name="robots" content="noindex, nofollow">
+${METADATOS_INICIO_PWA}
+<title>${escapar(titulo)}</title>
+<style>
+  @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(/fuentes/barlow-400.woff2) format('woff2')}
+  @font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(/fuentes/barlow-600.woff2) format('woff2')}
+  @font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(/fuentes/barlow-condensed-600.woff2) format('woff2')}
+  @font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(/fuentes/barlow-condensed-700.woff2) format('woff2')}
+  *{box-sizing:border-box}
+  html{background:${FONDO}}
+  body{margin:0;min-height:100vh;min-height:100dvh;background:${FONDO} url(/rediseno/fondo-entrar.jpg) center top/cover no-repeat;
+       color:${TEXTO};font-family:'Barlow','Helvetica Neue',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+       display:flex;flex-direction:column;justify-content:space-between}
+  .marca{padding:calc(56px + env(safe-area-inset-top)) 24px 0;display:flex;flex-direction:column;gap:6px}
+  .marca strong{font:700 30px/32px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+  .marca span{font:600 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.32em;color:#a5a6a8}
+  .panel{margin:24px 16px calc(32px + env(safe-area-inset-bottom));padding:24px 20px;background:#0b0c0de6;
+         border:1px solid #ffffff12;border-radius:16px;display:flex;flex-direction:column;gap:16px;
+         width:auto;max-width:480px;align-self:center;width:calc(100% - 32px)}
+  h1{margin:0;font:700 40px/40px 'Barlow Condensed',sans-serif}
+  p{margin:0;font-size:14px;line-height:20px;color:#a5a6a8}
+  .lema{margin-top:-10px;font-size:16px;line-height:24px}
+  .error{color:#ffaba6}
+  .boton-principal{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:12px;
+    background:#db3027;color:#fff;text-decoration:none;font:700 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+  .logo-google{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:#fff}
+  .con-email>summary{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid #6f7175;
+    border-radius:12px;background:#1b1c1f;font:700 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;cursor:pointer;list-style:none}
+  .con-email>summary::-webkit-details-marker{display:none}
+  .con-email[open]>summary{margin-bottom:16px}
+  form{display:flex;flex-direction:column}
+  label{display:block;font-size:14px;margin:0 0 6px}
+  input{width:100%;min-height:48px;margin:0 0 12px;padding:12px 14px;border:1px solid #6f7175;border-radius:8px;
+        background:#0e1012;color:${TEXTO};font:inherit;font-size:16px}
+  button{width:100%;min-height:52px;padding:14px;border:0;border-radius:12px;background:${TEXTO};color:${FONDO};
+         font:700 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;cursor:pointer}
+  a{color:${TEXTO}}
+  .pie{display:flex;gap:16px;flex-wrap:wrap}
+  .pie a{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;text-underline-offset:3px}
+  :is(a,button,summary,input):focus-visible{outline:2px solid ${ROJO};outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="marca" aria-hidden="true"><strong>SANTIAGO</strong><span>FITNESS METHOD</span></div>
+<main class="panel">${cuerpo}</main>
+</body>
+</html>`
 }
 
 export function paginaGoogleError(): Response {

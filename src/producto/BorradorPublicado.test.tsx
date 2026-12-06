@@ -61,7 +61,7 @@ it("un borrador con cambios sin publicar se sigue ofreciendo", async () => {
 it("quitar el filtro de pagos también lo quita de la dirección, para que no vuelva al recargar", async () => {
   abrirCoach(new ServicioCoach(true), "/clientes?pagos=pendientes");
 
-  const chip = await screen.findByRole("button", { name: "Pagos pendientes (2)" });
+  const chip = await screen.findByRole("button", { name: "Pagos pendientes 2" });
   expect(screen.queryByText("Alicia Rivera")).not.toBeInTheDocument();
 
   fireEvent.click(chip);
@@ -74,7 +74,7 @@ it("quitar el filtro de pagos también lo quita de la dirección, para que no vu
 it("«Ver todos los clientes» deja la dirección sin filtro", async () => {
   abrirCoach(new ServicioCoach(true), "/clientes?pagos=pendientes");
 
-  await screen.findByRole("button", { name: "Pagos pendientes (2)" });
+  await screen.findByRole("button", { name: "Pagos pendientes 2" });
   fireEvent.change(screen.getByRole("textbox", { name: "Buscar cliente" }), {
     target: { value: "zzz" },
   });

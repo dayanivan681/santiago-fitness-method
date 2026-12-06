@@ -77,7 +77,7 @@ describe('Hoy dice qué toca, no lo registra', () => {
     await abrirHoy()
 
     // El plan completo, legible de un vistazo.
-    expect(screen.getByText(/5 ejercicios · 16 series/)).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /5 ejercicios · 16 series/ })).toBeInTheDocument()
     expect(screen.getByText('Lat pulldown')).toBeInTheDocument()
 
     // Y ni un control de registro: eso es lo que la convertía en formulario.

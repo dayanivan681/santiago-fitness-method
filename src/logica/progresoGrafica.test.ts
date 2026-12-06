@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { puntosDeProgreso, resumenDeProgreso, escalaDe, ejercicioMasReciente, huecosDeTiempo, textoDeEsfuerzo, type PuntoProgreso } from './progresoGrafica'
+import { puntosDeProgreso, resumenDeProgreso, escalaDe, ejercicioMasReciente, ejercicioPrincipal, huecosDeTiempo, textoDeEsfuerzo, type PuntoProgreso } from './progresoGrafica'
 import { PRESS_BANCA_15_SMITH } from '../datos/semilla/biblioteca'
 import { aplicarCorreccion } from './correccion'
 import type { SerieConFecha } from '../datos/referencias'
@@ -104,5 +104,55 @@ describe('comparación de esfuerzo en el titular', () => {
   })
   it('el resumen trae el RIR del primer y el último punto', () => {
     expect(resumenDeProgreso([punto('2026-08-01', 3), punto('2026-08-08', 1)])).toMatchObject({ rirPrimero: 3, rirUltimo: 1 })
+  })
+})
+
+describe('ejercicioPrincipal', () => {
+  const dias = [
+    { orden: 2, slots: [{ orden: 1, ejercicioId: 'sentadilla' }, { orden: 2, ejercicioId: 'triceps' }] },
+    { orden: 1, slots: [{ orden: 2, ejercicioId: 'remo' }, { orden: 1, ejercicioId: 'banca' }] },
+  ]
+  const serie = (fecha: string, pesoRegistradoLb: number, esCalentamiento = false) => ({ fecha, pesoRegistradoLb, esCalentamiento })
+
+  it('elige, entre los primeros de cada día, el que más libras ha subido', () => {
+    const historial = new Map([
+      ['sentadilla', [serie('2026-10-01', 120), serie('2026-12-01', 145), serie('2026-12-01', 200, true)]],
+      ['banca', [serie('2026-10-01', 100), serie('2026-12-01', 110)]],
+      // El tríceps sube más, pero no abre ningún día: no es principal.
+      ['triceps', [serie('2026-10-01', 20), serie('2026-12-01', 40)]],
+    ])
+    expect(ejercicioPrincipal(dias, historial)).toBe('sentadilla')
+  })
+
+  it('Press 20→25 lb/lado (+25 %) no gana a Sentadilla 120→145 lb/lado (+25 lb)', () => {
+    const historial = new Map([
+      ['banca', [serie('2026-10-01', 20), serie('2026-12-01', 25)]],
+      ['sentadilla', [serie('2026-10-01', 120), serie('2026-12-01', 145)]],
+    ])
+    const porLado = { tipoCarga: 'porLado', incrementoMinimoLb: 2.5 } as const
+    expect(ejercicioPrincipal(dias, historial, new Map([['banca', porLado], ['sentadilla', porLado]]))).toBe('sentadilla')
+  })
+
+  it('compara en carga total cuando se mezclan lb/lado y lb', () => {
+    const historial = new Map([
+      // Banca total: +30 lb. Sentadilla por lado: +20 lb/lado = +40 lb en total.
+      ['banca', [serie('2026-10-01', 100), serie('2026-12-01', 130)]],
+      ['sentadilla', [serie('2026-10-01', 100), serie('2026-12-01', 120)]],
+    ])
+    const perfiles = new Map([
+      ['banca', { tipoCarga: 'total', incrementoMinimoLb: 5 } as const],
+      ['sentadilla', { tipoCarga: 'porLado', incrementoMinimoLb: 2.5, pesoBaseMaquinaLb: 45 } as const],
+    ])
+    expect(ejercicioPrincipal(dias, historial, perfiles)).toBe('sentadilla')
+    expect(ejercicioPrincipal(dias, historial)).toBe('banca')
+  })
+
+  it('en empate gana el día que va antes, y sin dos sesiones no elige', () => {
+    const empate = new Map([
+      ['sentadilla', [serie('2026-10-01', 100), serie('2026-12-01', 110)]],
+      ['banca', [serie('2026-10-01', 100), serie('2026-12-01', 110)]],
+    ])
+    expect(ejercicioPrincipal(dias, empate)).toBe('banca')
+    expect(ejercicioPrincipal(dias, new Map([['sentadilla', [serie('2026-10-01', 100)]]]))).toBeUndefined()
   })
 })

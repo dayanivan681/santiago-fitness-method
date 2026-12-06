@@ -25,6 +25,16 @@ describe('biblioteca (§15, §23)', () => {
     }
   })
 
+  test('cada foto de la app tiene su miniatura para la lista', () => {
+    // La Biblioteca pinta a 56 px: decodificar la foto de 850 px pesaba al hacer scroll.
+    for (const ejercicio of BIBLIOTECA_INICIAL) {
+      const m = /^\/ejercicios\/([^/]+\.jpg)$/.exec(ejercicio.imagen)
+      if (!m) continue
+      const ruta = join(process.cwd(), 'public', 'ejercicios', 'miniaturas', m[1])
+      expect(existsSync(ruta), `falta la miniatura de ${ejercicio.nombre}`).toBe(true)
+    }
+  })
+
   test('no hay ids repetidos', () => {
     const ids = BIBLIOTECA_INICIAL.map((e) => e.id)
 

@@ -1,0 +1,911 @@
+/*
+ * Rediseño del boceto (solo en la demo). Todo cuelga de `.sfm-rd`, que sólo
+ * pintan las pantallas nuevas cuando `useRediseno()` está encendido: la app
+ * real no lleva esa clase y no le afecta nada de este archivo.
+ *
+ * Fondo #0b0c0d; el rojo (#db3027 / #e5352b) sólo en la acción principal y en
+ * la marca de la pestaña activa. Sin degradados ni sombras.
+ */
+.sfm-rd {
+  --rd-fondo: #0b0c0d;
+  --rd-tarjeta: #111214;
+  --rd-lista: #141618;
+  --rd-control: #1b1c1f;
+  --rd-hundido: #0e1012;
+  --rd-barra: #131417;
+  --rd-pista: #26282c;
+  --rd-linea: #ffffff12;
+  --rd-borde: #6f7175;
+  --rd-texto: #f2f2f0;
+  --rd-suave: #a5a6a8;
+  --rd-tenue: #6b6d71;
+  --rd-verde: #4cc38a;
+  --rd-ambar: #e8b23a;
+  --rd-rojo: #db3027;
+  --rd-rojo-vivo: #e5352b;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  color: var(--rd-texto);
+  font-family: Barlow, system-ui, sans-serif;
+  padding-bottom: 24px;
+}
+.sfm-rd * { box-sizing: border-box; }
+.sfm-rd a { color: var(--rd-texto); text-decoration: none; }
+.sfm-rd :is(button, a):focus-visible { outline: 2px solid var(--rd-rojo-vivo); outline-offset: 2px; }
+.sfm-rd .rd-num { font-variant-numeric: tabular-nums; }
+.sfm-rd .rd-cond { font-family: "Barlow Condensed", Barlow, sans-serif; }
+.sfm-rd .rd-kicker {
+  font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 13px; line-height: 16px;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--rd-suave);
+}
+.sfm-rd .rd-suave { color: var(--rd-suave); }
+.sfm-rd .rd-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Cabecera */
+.sfm-rd .rd-cabecera {
+  margin: 0 -16px; padding: 24px 16px 20px; display: flex; justify-content: space-between;
+  align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--rd-linea);
+}
+.sfm-rd .rd-cabecera--simple { border-bottom: 0; padding-bottom: 8px; }
+.sfm-rd .rd-cabecera--textura { position: relative; isolation: isolate; }
+.sfm-rd .rd-cabecera--textura::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5;
+  background: url(/rediseno/textura-cabecera.jpg) center / cover;
+}
+.sfm-rd .rd-cabecera > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sfm-rd .rd-cabecera h1 {
+  margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 40px; line-height: 40px;
+}
+.sfm-rd .rd-cabecera p { margin: 0; font-size: 14px; line-height: 20px; color: var(--rd-suave); }
+.sfm-rd .rd-boton-icono {
+  width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--rd-borde);
+  background: var(--rd-control); color: var(--rd-texto); display: flex; align-items: center; justify-content: center;
+}
+.sfm-rd .rd-avatar-cuenta {
+  width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: var(--rd-control);
+  border: 1px solid var(--rd-linea); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px;
+}
+
+/* Bloques */
+.sfm-rd .rd-tarjeta { background: var(--rd-tarjeta); border: 1px solid var(--rd-linea); border-radius: 16px; }
+.sfm-rd .rd-seccion { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.sfm-rd .rd-seccion--junta { margin-top: 16px; }
+.sfm-rd .rd-seccion-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+/* `.sfm-main` gana a `.sfm-shell--coach .sfm-main h2`, que se carga después. */
+.sfm-rd h2.rd-h2, .sfm-main .sfm-rd h2.rd-h2 {
+  margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 22px; line-height: 26px;
+}
+.sfm-rd .rd-enlace { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; }
+.sfm-rd .rd-nota { margin: 0; font-size: 13px; line-height: 18px; color: var(--rd-suave); }
+.sfm-rd .rd-ejemplo { font-size: 13px; color: var(--rd-suave); }
+
+/* Botones */
+.sfm-rd .rd-principal {
+  min-height: 52px; width: 100%; border: 0; border-radius: 12px; background: var(--rd-rojo); color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 20px; letter-spacing: .04em;
+}
+.sfm-rd .rd-principal--48 { min-height: 48px; font-size: 18px; }
+.sfm-rd .rd-principal:disabled { opacity: .5; cursor: default; }
+.sfm-rd .rd-secundario {
+  min-height: 52px; width: 100%; border-radius: 12px; border: 1px solid var(--rd-borde); background: var(--rd-control);
+  color: var(--rd-texto); display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 20px; letter-spacing: .04em;
+}
+.sfm-rd .rd-contorno {
+  min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--rd-borde); background: transparent;
+  color: var(--rd-texto); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+
+/* Estado (Al día, Va tarde, Sin publicar) */
+.sfm-rd .rd-estado { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.sfm-rd .rd-estado--verde { color: var(--rd-verde); }
+.sfm-rd .rd-estado--ambar { color: var(--rd-ambar); }
+.sfm-rd .rd-estado--neutro { color: var(--rd-suave); }
+.sfm-rd .rd-pastilla { padding: 4px 10px; border-radius: 999px; background: #e8b23a1f; }
+.sfm-rd .rd-pastilla--verde { background: #4cc38a1f; color: var(--rd-verde); }
+
+/* Anillos */
+.sfm-rd .rd-anillo { position: relative; flex-shrink: 0; display: inline-flex; }
+.sfm-rd .rd-anillo > span {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+}
+.sfm-rd .rd-resumen {
+  padding: 20px 12px; margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.sfm-rd .rd-resumen > div { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.sfm-rd .rd-cifra-anillo { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 24px; }
+.sfm-rd .rd-cifra-anillo small { font-size: 16px; color: var(--rd-suave); }
+
+/* Listas */
+.sfm-rd .rd-lista {
+  margin: 0; padding: 0; list-style: none; background: var(--rd-lista); border: 1px solid var(--rd-linea);
+  border-radius: 16px; overflow: hidden;
+}
+.sfm-rd .rd-fila {
+  min-height: 64px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--rd-linea); width: 100%; background: transparent; border-left: 0; border-right: 0; border-top: 0;
+  color: inherit; font: inherit; text-align: left;
+}
+.sfm-rd .rd-fila:last-child { border-bottom: 0; }
+.sfm-rd .rd-fila--72 { min-height: 72px; }
+.sfm-rd .rd-fila-cuerpo { display: flex; flex-direction: column; flex-grow: 1; min-width: 0; }
+.sfm-rd .rd-fila-cuerpo strong { font-weight: 600; font-size: 16px; line-height: 24px; }
+.sfm-rd .rd-fila-cuerpo small { font-size: 14px; line-height: 20px; color: var(--rd-suave); }
+.sfm-rd .rd-iniciales {
+  width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: var(--rd-control);
+  display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px;
+}
+.sfm-rd .rd-tarjeta-enlace {
+  margin-top: 16px; min-height: 56px; padding: 0 16px; background: var(--rd-lista); border: 1px solid var(--rd-linea);
+  border-radius: 16px; display: flex; align-items: center; gap: 12px;
+}
+.sfm-rd .rd-tarjeta-enlace > span { flex-grow: 1; font-size: 16px; }
+
+/* Coach · Hoy */
+.sfm-rd .rd-revision { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.sfm-rd .rd-revision-persona { display: flex; align-items: center; gap: 12px; }
+.sfm-rd .rd-actividad { margin-top: 24px; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.sfm-rd .rd-total { display: flex; align-items: baseline; gap: 8px; }
+.sfm-rd .rd-total strong { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 56px; line-height: 56px; }
+.sfm-rd .rd-total span { font-size: 14px; line-height: 20px; color: var(--rd-suave); }
+.sfm-rd .rd-barras { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 120px; }
+.sfm-rd .rd-barras > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sfm-rd .rd-barras > div > span { font-size: 13px; color: var(--rd-suave); }
+.sfm-rd .rd-barras > div > i { display: block; width: 100%; border-radius: 6px; background: var(--rd-suave); }
+.sfm-rd .rd-barras > .rd-hoy > span { color: var(--rd-texto); font-weight: 600; }
+.sfm-rd .rd-barras > .rd-hoy > i { background: var(--rd-texto); }
+.sfm-rd .rd-barras > .rd-vacia > span { color: var(--rd-tenue); }
+.sfm-rd .rd-barras > .rd-vacia > i { background: var(--rd-pista); }
+.sfm-rd .rd-dias {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; text-align: center;
+  font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .08em; color: var(--rd-suave);
+}
+.sfm-rd .rd-dias .rd-hoy { color: var(--rd-texto); }
+
+/* Coach · Clientes */
+.sfm-rd .rd-buscador {
+  margin-top: 12px; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px;
+  background: var(--rd-hundido); border: 1px solid var(--rd-borde); border-radius: 8px;
+}
+.sfm-rd .rd-buscador input {
+  flex-grow: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--rd-texto);
+  font-family: Barlow, sans-serif; font-size: 16px; outline: none;
+}
+.sfm-rd .rd-filtros { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.sfm-rd .rd-filtro {
+  min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rd-borde); background: transparent;
+  color: var(--rd-texto); font-size: 14px; font-family: Barlow, sans-serif; cursor: pointer;
+}
+.sfm-rd .rd-filtro[aria-pressed="true"] { border-color: var(--rd-texto); background: var(--rd-texto); color: var(--rd-fondo); font-weight: 600; }
+
+/* Cliente · Hoy */
+.sfm-rd .rd-segmentos {
+  margin-top: 12px; padding: 4px; background: var(--rd-barra); border: 1px solid var(--rd-linea); border-radius: 12px;
+  display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 4px;
+}
+.sfm-rd .rd-segmentos button {
+  min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--rd-suave); cursor: pointer;
+  font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 16px;
+}
+.sfm-rd .rd-segmentos button[aria-selected="true"],
+.sfm-rd .rd-segmentos button[aria-pressed="true"] { background: var(--rd-texto); color: var(--rd-fondo); font-weight: 700; }
+.sfm-rd .rd-segmentos--texto button { font-family: Barlow, sans-serif; font-size: 15px; font-weight: 400; }
+.sfm-rd .rd-segmentos--texto button[aria-selected="true"] { font-weight: 600; }
+.sfm-rd .rd-sesion { margin-top: 16px; overflow: hidden; }
+/* Proporción del GIF (3:2): en pantallas anchas crece con la tarjeta y no corta la cabeza. */
+.sfm-rd .rd-sesion-media { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center top; background: var(--rd-fondo); }
+.sfm-rd .rd-sesion-cuerpo { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.sfm-rd .rd-sesion-cuerpo h2 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 30px; line-height: 32px; }
+.sfm-rd .rd-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sfm-rd .rd-cifras > div { padding: 10px 12px; background: var(--rd-hundido); border-radius: 12px; display: flex; flex-direction: column; gap: 2px; }
+.sfm-rd .rd-cifras strong { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 28px; line-height: 28px; }
+.sfm-rd .rd-cifras span { font-size: 13px; color: var(--rd-suave); }
+.sfm-rd .rd-semana { margin-top: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.sfm-rd .rd-semana-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.sfm-rd .rd-semana-dias > div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--rd-suave); }
+.sfm-rd .rd-dia { width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--rd-linea); display: flex; align-items: center; justify-content: center; }
+.sfm-rd .rd-dia--hecho { border: 0; background: #4cc38a1f; color: var(--rd-verde); }
+.sfm-rd .rd-dia--hoy { border: 2px solid var(--rd-texto); color: var(--rd-texto); font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 15px; }
+.sfm-rd .rd-dia--futuro { border: 1px dashed var(--rd-borde); }
+.sfm-rd .rd-semana-dias .rd-hoy { color: var(--rd-texto); font-weight: 600; }
+.sfm-rd .rd-paso-num { width: 28px; flex-shrink: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 20px; color: var(--rd-suave); }
+.sfm-rd .rd-punto { width: 8px; height: 8px; flex-shrink: 0; border-radius: 999px; background: var(--rd-rojo-vivo); }
+.sfm-rd .rd-aviso { margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: #4cc38a1f; color: var(--rd-verde); font-size: 14px; }
+
+/* Cliente · Entrenar */
+.sfm-rd .rd-entrenar-cabecera {
+  margin: 0 -16px; padding: 16px 8px 8px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+  border-bottom: 1px solid var(--rd-linea);
+}
+.sfm-rd .rd-entrenar-cabecera > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sfm-rd .rd-entrenar-cabecera strong { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 20px; }
+.sfm-rd .rd-icono-plano { width: 44px; height: 44px; border: 0; background: transparent; color: var(--rd-texto); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.sfm-rd .rd-pasos { display: grid; grid-auto-flow: column; grid-auto-columns: 28px; gap: 4px; }
+.sfm-rd .rd-pasos > span { height: 4px; border-radius: 999px; background: var(--rd-pista); }
+.sfm-rd .rd-pasos > .rd-activo { background: var(--rd-texto); }
+.sfm-rd .rd-ejercicio { margin-top: 16px; display: flex; gap: 14px; align-items: flex-start; }
+.sfm-rd .rd-ejercicio img { width: 132px; height: 88px; object-fit: cover; border-radius: 12px; border: 1px solid var(--rd-linea); flex-shrink: 0; display: block; }
+.sfm-rd .rd-ejercicio > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sfm-rd .rd-ejercicio h1 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 30px; line-height: 32px; }
+.sfm-rd .rd-ejercicio .rd-kicker { display: flex; align-items: center; gap: 6px; }
+.sfm-rd .rd-ejercicio p { margin: 0; font-size: 14px; line-height: 20px; }
+.sfm-rd .rd-series { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.sfm-rd .rd-serie-hecha {
+  min-height: 56px; padding: 0 16px; background: var(--rd-lista); border: 1px solid var(--rd-linea); border-radius: 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.sfm-rd .rd-serie-hecha > b { font-weight: 600; flex-grow: 1; }
+.sfm-rd .rd-serie-hecha > b span { font-weight: 400; color: var(--rd-suave); }
+.sfm-rd .rd-serie-hecha > strong { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 22px; }
+.sfm-rd .rd-check { width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; background: #4cc38a1f; color: var(--rd-verde); display: flex; align-items: center; justify-content: center; }
+.sfm-rd .rd-serie-actual { padding: 16px; background: var(--rd-tarjeta); border: 1px solid var(--rd-borde); border-radius: 16px; display: flex; flex-direction: column; gap: 16px; }
+.sfm-rd .rd-serie-actual > header { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 16px; min-height: 44px; }
+.sfm-rd .rd-ajustes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sfm-rd .rd-ajuste { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sfm-rd .rd-ajuste > div { display: flex; align-items: center; gap: 6px; }
+.sfm-rd .rd-mas-menos {
+  width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--rd-borde); background: var(--rd-control);
+  color: var(--rd-texto); font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.sfm-rd .rd-valor {
+  min-width: 56px; height: 56px; padding: 0 4px; border-radius: 8px; background: var(--rd-hundido);
+  display: flex; align-items: center; justify-content: center; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 36px;
+}
+.sfm-rd .rd-rir { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.sfm-rd .rd-rir button {
+  min-height: 44px; border-radius: 12px; border: 1px solid var(--rd-linea); background: var(--rd-control); color: var(--rd-texto);
+  font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 18px; cursor: pointer;
+}
+.sfm-rd .rd-rir button[aria-pressed="true"] { border: 2px solid var(--rd-texto); background: var(--rd-texto); color: var(--rd-fondo); }
+.sfm-rd .rd-serie-pendiente {
+  min-height: 52px; padding: 0 16px; border: 1px solid var(--rd-linea); border-radius: 16px; display: flex;
+  align-items: center; justify-content: space-between; color: var(--rd-suave);
+}
+.sfm-rd .rd-serie-pendiente > span:first-child { font-weight: 600; }
+.sfm-rd .rd-siguiente {
+  margin-top: 16px; min-height: 56px; padding: 0 16px; background: var(--rd-lista); border: 1px solid var(--rd-linea);
+  border-radius: 16px; display: flex; align-items: center; gap: 12px; width: 100%; color: var(--rd-texto); text-align: left; cursor: pointer;
+  font: inherit;
+}
+.sfm-rd .rd-siguiente > span { display: flex; flex-direction: column; flex-grow: 1; }
+.sfm-rd .rd-siguiente small { font-size: 13px; color: var(--rd-suave); }
+.sfm-rd .rd-siguiente b { font-weight: 600; }
+.sfm-rd .rd-pie-sesion {
+  margin: 16px -16px 0; padding: 12px 16px; background: var(--rd-barra); border-top: 1px solid var(--rd-linea);
+  display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--rd-linea);
+}
+.sfm-rd .rd-pie-sesion > div { flex-grow: 1; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.sfm-rd .rd-progreso { height: 4px; border-radius: 999px; background: var(--rd-pista); display: block; overflow: hidden; }
+.sfm-rd .rd-progreso > span { display: block; height: 4px; border-radius: 999px; background: var(--rd-texto); }
+.sfm-rd .rd-hoja-ejercicios { margin-top: 12px; }
+
+/* Cliente · Progreso */
+.sfm-rd .rd-tres { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sfm-rd .rd-tres > div { padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; }
+.sfm-rd .rd-tres strong { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 36px; line-height: 36px; }
+.sfm-rd .rd-tres strong small { font-size: 18px; color: var(--rd-suave); }
+.sfm-rd .rd-tres span { font-size: 13px; line-height: 18px; color: var(--rd-suave); }
+.sfm-rd .rd-grafica { margin-top: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.sfm-rd .rd-grafica select {
+  min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rd-borde); background: transparent;
+  color: var(--rd-texto); font-size: 14px; font-family: Barlow, sans-serif; max-width: 50%;
+}
+.sfm-rd .rd-grafica select option { background: var(--rd-tarjeta); }
+.sfm-rd .rd-mejor { display: flex; align-items: baseline; gap: 8px; }
+.sfm-rd .rd-mejor strong { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 56px; line-height: 56px; }
+.sfm-rd .rd-mejor span { font-size: 14px; color: var(--rd-suave); }
+.sfm-rd .rd-subida { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; }
+.sfm-rd .rd-logros { margin-top: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.sfm-rd .rd-logros > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.sfm-rd .rd-logro { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sfm-rd .rd-logro img { width: 72px; height: 72px; display: block; }
+.sfm-rd .rd-logro strong { font-weight: 600; font-size: 14px; line-height: 18px; }
+.sfm-rd .rd-logro span { font-size: 13px; line-height: 18px; color: var(--rd-suave); }
+.sfm-rd .rd-fecha { width: 44px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+.sfm-rd .rd-fecha strong { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 22px; line-height: 22px; }
+.sfm-rd .rd-fecha span { font-size: 11px; letter-spacing: .08em; color: var(--rd-suave); text-transform: uppercase; }
+.sfm-rd .rd-muestra { margin-top: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+
+/* Estados vacíos */
+.sfm-rd .rd-vacio { margin-top: 16px; padding: 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; }
+.sfm-rd .rd-vacio img { width: 100%; max-width: 300px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; }
+.sfm-rd .rd-vacio h2 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 30px; line-height: 32px; }
+.sfm-rd .rd-vacio p { margin: 0; font-size: 16px; line-height: 24px; color: var(--rd-suave); max-width: 300px; }
+
+/* Entrar (pantalla de muestra) */
+.sfm-rd-entrar {
+  position: relative; min-height: 100dvh; overflow: hidden; background: #0b0c0d; color: #f2f2f0;
+  font-family: Barlow, system-ui, sans-serif; display: flex; flex-direction: column; justify-content: space-between;
+  max-width: 520px; margin: 0 auto;
+}
+.sfm-rd-entrar > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sfm-rd-entrar .rd-marca { position: relative; padding: 56px 24px 0; display: flex; flex-direction: column; gap: 6px; }
+.sfm-rd-entrar .rd-marca strong { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 30px; line-height: 32px; letter-spacing: .02em; }
+.sfm-rd-entrar .rd-marca span { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .32em; color: #a5a6a8; }
+.sfm-rd-entrar .rd-panel {
+  position: relative; margin: 0 16px 32px; padding: 24px 20px; background: #0b0c0de6; border: 1px solid #ffffff12;
+  border-radius: 16px; display: flex; flex-direction: column; gap: 16px;
+}
+.sfm-rd-entrar h1 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 40px; line-height: 40px; }
+.sfm-rd-entrar p { margin: 0; font-size: 14px; line-height: 20px; color: #a5a6a8; }
+.sfm-rd-entrar .rd-lema { font-size: 16px; line-height: 24px; }
+.sfm-rd-entrar .rd-enlaces { display: flex; gap: 16px; flex-wrap: wrap; }
+.sfm-rd-entrar .rd-enlaces a { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: #f2f2f0; text-decoration: underline; }
+.sfm-rd-entrar .rd-muestra-aviso { color: #e8b23a; font-weight: 600; }
+
+/* Barra de pestañas del rediseño: plana, de ancho completo, sin desenfoque.
+   Conserva la huella de 76 px + safe area de la barra anterior para no mover
+   el descanso ni la barra de progreso de la sesión. */
+@media (max-width: 959px) {
+  .sfm-shell.sfm-rd-shell .sfm-tabbar {
+    bottom: 0; width: min(100%, var(--sfm-width)); height: calc(76px + env(safe-area-inset-bottom));
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid #ffffff12;
+    border-radius: 0; background: #131417; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a { color: #a5a6a8; font: 400 13px/1.2 Barlow, sans-serif; gap: 4px; position: relative; border-radius: 0; }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a svg { width: 22px; height: 22px; }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a.active { color: #f2f2f0; font-weight: 600; }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a.active::before {
+    content: ""; position: absolute; top: 0; left: 50%; width: 24px; height: 3px; margin-left: -12px;
+    border-radius: 999px; background: #e5352b;
+  }
+}
+.sfm-shell.sfm-rd-shell { background: #0b0c0d; }
+.sfm-shell--coach .sfm-brandbar.sfm-brandbar--rd { padding: 0 16px; min-height: 0; justify-content: flex-end; }
+
+.sfm-rd .rd-lista > .superserie { padding: 8px 0 0; border-bottom: 1px solid var(--rd-linea); list-style: none; }
+.sfm-rd .rd-lista > .superserie:last-child { border-bottom: 0; }
+.sfm-rd .rd-lista--grupo { border: 0; border-radius: 0; background: transparent; margin: 0; padding: 0; list-style: none; }
+.sfm-rd .superserie__etiqueta { padding: 0 16px; }
+.sfm-rd--incrustado { padding-bottom: 0; }
+
+/* Cabecera del cliente (Hoy, Progreso…) con la marca del rediseño. */
+.sfm-shell--client .sfm-client-header.sfm-rd-cabecera {
+  padding: 24px 16px 20px; align-items: flex-start; border-bottom: 1px solid #ffffff12; position: relative; isolation: isolate;
+}
+.sfm-shell--client .sfm-rd-cabecera--textura::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5;
+  background: url(/rediseno/textura-cabecera.jpg) center / cover;
+}
+.sfm-shell--client .sfm-rd-cabecera > div:first-child { display: flex; flex-direction: column; gap: 4px; }
+.sfm-shell--client .sfm-rd-cabecera h1 {
+  margin: 0; font: 700 40px/40px "Barlow Condensed", sans-serif; letter-spacing: 0; text-transform: none; color: #f2f2f0;
+}
+.sfm-shell--client .sfm-rd-cabecera .sfm-client-wordmark {
+  order: -1; margin: 0; font: 600 13px/16px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #a5a6a8;
+}
+.sfm-shell--client .sfm-rd-cabecera .sfm-client-greeting { margin: 0; font: 400 14px/20px Barlow, sans-serif; color: #a5a6a8; }
+.sfm-shell--client .sfm-rd-cabecera .sfm-avatar, .sfm-shell--client .sfm-rd-cabecera a[aria-label="Mi perfil"] > * {
+  border-radius: 999px;
+}
+
+/* Entrenar: misma lógica y controles de siempre, pintados como el boceto. */
+.sfm-rd-shell .sfm-main--client .entreno__barra { border-bottom: 1px solid #ffffff12; background: #0b0c0d; }
+.sfm-rd-shell .sfm-main--client .entreno__dia { font: 700 20px/1.2 "Barlow Condensed", sans-serif; letter-spacing: 0; }
+.sfm-rd-shell .sfm-main--client .entreno__identidad {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-items: start; margin-top: 16px;
+}
+.sfm-rd-shell .sfm-main--client .entreno__identidad > .sfm-workout-image { grid-row: 1 / span 3; width: 132px; height: 88px; margin: 0; border: 1px solid #ffffff12; }
+.sfm-rd-shell .sfm-main--client .entreno__identidad > .sfm-workout-image img { width: 100%; height: 100%; object-fit: cover; }
+.sfm-rd-shell .sfm-main--client .ejercicio__tag {
+  font: 600 13px/16px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #a5a6a8;
+}
+.sfm-rd-shell .sfm-main--client .ejercicio__tag .ejercicio__punto { background: #e5352b; }
+.sfm-rd-shell .sfm-main--client .entreno__nombre { margin: 0; font: 700 30px/32px "Barlow Condensed", sans-serif; letter-spacing: 0; }
+.sfm-rd-shell .sfm-main--client .entreno__plan { font-size: 14px; line-height: 20px; color: #a5a6a8; }
+.sfm-rd-shell .sfm-main--client .referencias,
+.sfm-rd-shell .sfm-main--client .entreno__objetivo { font-size: 14px; }
+.sfm-rd-shell .sfm-main--client .entreno__series { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.sfm-rd-shell .sfm-main--client .serie {
+  padding: 16px; border: 1px solid #6f7175; border-radius: 16px; background: #111214;
+}
+.sfm-rd-shell .sfm-main--client .serie__titulo { font: 600 16px/1.4 Barlow, sans-serif; }
+.sfm-rd-shell .sfm-main--client .etiqueta-campo { font: 600 13px/16px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #a5a6a8; }
+.sfm-rd-shell .sfm-main--client .paso__boton {
+  width: 44px; height: 44px; min-width: 44px; border-radius: 12px; border: 1px solid #6f7175; background: #1b1c1f; color: #f2f2f0;
+}
+.sfm-rd-shell .sfm-main--client .serie .valor { font-family: "Barlow Condensed", sans-serif; font-weight: 700; background: #0e1012; border-radius: 8px; }
+.sfm-rd-shell .sfm-main--client .sfm-rir-segments button {
+  border-radius: 12px; border: 1px solid #ffffff12; background: #1b1c1f; color: #f2f2f0;
+  font: 700 18px/1 "Barlow Condensed", sans-serif;
+}
+.sfm-rd-shell .sfm-main--client .sfm-rir-segments button[aria-pressed="true"] { border: 2px solid #f2f2f0; background: #f2f2f0; color: #0b0c0d; }
+.sfm-rd-shell .sfm-main--client .serie .boton-guardar, .sfm-rd-shell .sfm-main--client .boton-guardar {
+  min-height: 52px; border-radius: 12px; background: #db3027; color: #fff; border: 0;
+  font: 700 20px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em;
+}
+.sfm-rd-shell .sfm-main--client .serie .boton-guardar--secundario, .sfm-rd-shell .sfm-main--client .boton-guardar--secundario {
+  min-height: 44px; background: transparent; border: 1px solid #6f7175; color: #f2f2f0; font: 600 14px/1 Barlow, sans-serif; letter-spacing: 0; text-transform: none;
+}
+.sfm-rd-shell .sfm-main--client .serie--hecha {
+  padding: 0 16px; min-height: 56px; border: 1px solid #ffffff12; border-radius: 16px; background: #141618;
+}
+.sfm-rd-shell .sfm-main--client .serie--hecha .valor { background: none; font-size: 22px; }
+.sfm-rd-shell .sfm-main--client .serie--pendiente {
+  min-height: 52px; padding: 0 16px; border: 1px solid #ffffff12; border-radius: 16px; background: none; color: #a5a6a8;
+}
+.sfm-rd-shell .sfm-main--client .serie--pendiente .serie__titulo { color: #a5a6a8; }
+.sfm-rd-shell .sfm-main--client .entreno__acciones .enlace { color: #f2f2f0; font-weight: 600; }
+.sfm-rd-shell .sfm-main--client .grupo--pleno { border: 1px solid #ffffff12; border-radius: 16px; background: #141618; }
+/* Barra fija de Entrenar: fondo sólido, sin desenfoque. Desenfocar el GIF que
+   pasa por debajo se recalculaba en cada fotograma del scroll. */
+.sfm-rd-shell .entreno__barra,
+.sfm-rd-shell .sfm-main--client .entreno__barra { background: #0b0c0d; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sfm-rd-shell .sfm-main--client .progreso-sesion { background: #131417; border: 1px solid #ffffff12; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sfm-rd-shell .sfm-main--client .progreso-sesion__relleno { background: #f2f2f0; }
+.sfm-rd-shell .sfm-main--client .progreso-sesion__terminar { border: 1px solid #6f7175; border-radius: 12px; background: transparent; color: #f2f2f0; font-weight: 600; }
+
+/* Progreso: pestañas Historial / Medidas / Fotos como en el boceto. */
+.sfm-rd-shell .sfm-segmentos--rd { margin: 16px 0 12px; background: #131417; border: 1px solid #ffffff12; border-radius: 12px; gap: 4px; }
+.sfm-rd-shell .sfm-segmentos--rd button { flex: 1; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: #a5a6a8; font: 400 15px/1 Barlow, sans-serif; }
+.sfm-rd-shell .sfm-segmentos--rd button[aria-pressed="true"] { background: #f2f2f0; color: #0b0c0d; font-weight: 600; }
+.sfm-rd .rd-grafica .grafica-progreso { margin: 0; }
+.sfm-rd .rd-grafica .grafica-progreso__titular { font-size: 15px; line-height: 1.4; color: #a5a6a8; font-weight: 400; }
+.sfm-rd .rd-grafica .grafica-progreso__linea { stroke: #f2f2f0; }
+.sfm-rd .rd-grafica .grafica-progreso__punto { fill: #0b0c0d; stroke: #f2f2f0; }
+.sfm-rd .rd-grafica .grafica-progreso__punto--elegido { fill: #f2f2f0; stroke: #f2f2f0; }
+.sfm-rd .rd-grafica .grafica-progreso svg text { fill: #a5a6a8; font-size: 11px; }
+.sfm-rd .rd-grafica .grafica-progreso__eje { stroke: #ffffff12; }
+
+/* Base de la cifra «Al ritmo» del coach: deja ver de dónde sale el %. */
+.sfm-rd .rd-base { margin-top: -4px; font-size: 12px; line-height: 16px; color: var(--rd-suave); }
+
+/* Títulos del boceto: Barlow Condensed 700 también fuera de las pantallas nuevas. */
+.sfm-rd-shell .sfm-section-heading h2,
+.hoja__panel:has(.confirmar-cierre) .hoja__titulo {
+  font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: 0;
+}
+.hoja__panel:has(.confirmar-cierre) .hoja__titulo { font-size: 26px; line-height: 30px; }
+/* Más específica que los estilos de botón del cliente, que la pisaban. */
+.sfm-rd-shell .sfm-main--client .confirmar-cierre .boton-guardar {
+  font: 700 20px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em;
+  justify-content: center; text-align: center;
+}
+
+/* Progreso: «Cambiar» abre la lista de ejercicios sin repetir el nombre. */
+.sfm-rd .rd-cambiar { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  padding: 0 12px; border: 1px solid var(--rd-borde); border-radius: 999px; font-size: 14px; color: #f2f2f0; }
+.sfm-rd .rd-cambiar select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.sfm-rd .rd-cambiar:focus-within { outline: 2px solid #f2f2f0; outline-offset: 2px; }
+.sfm-rd .rd-linea { display: block; }
+.sfm-rd .rd-linea text { font-family: Barlow, sans-serif; }
+
+/* Progreso · «Tu recorrido»: fecha en bloque, series y minutos, «Completa». */
+.sfm-rd-shell .sfm-history-row { min-height: 64px; gap: 14px; }
+.sfm-rd-shell .sfm-history-row .sfm-date-tile { width: 44px; display: flex; flex-direction: column; align-items: center; background: none; border: 0; }
+.sfm-rd-shell .sfm-history-row .sfm-date-tile strong { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 22px; line-height: 22px; }
+.sfm-rd-shell .sfm-history-row .sfm-date-tile small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #a5a6a8; }
+.sfm-rd-shell .sfm-history-row .sfm-row-body small { font-size: 14px; color: #a5a6a8; }
+.sfm-estado-sesion { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #a5a6a8; }
+.sfm-estado-sesion svg { width: 14px; height: 14px; }
+.sfm-estado-sesion--completa { color: #4cc38a; }
+
+/* Entrenar · cabecera del boceto: un segmento por ejercicio (hechos, actual, pendientes). */
+.rd-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sfm-rd-shell .sfm-main--client .entreno__contexto { gap: 6px; }
+.sfm-rd-shell .sfm-main--client .entreno__puntos { display: grid; grid-auto-flow: column; grid-auto-columns: 28px; gap: 4px; margin-top: 0; }
+.sfm-rd-shell .sfm-main--client .entreno__punto { width: auto; height: 4px; border-radius: 999px; background: #26282c; }
+.sfm-rd-shell .sfm-main--client .entreno__punto--hecho { background: #4cc38a; }
+.sfm-rd-shell .sfm-main--client .entreno__punto--actual { width: auto; background: #f2f2f0; }
+.sfm-rd .rd-fila-boton { flex-grow: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit;
+  font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
+.sfm-rd .rd-fila-boton strong { font-weight: 600; font-size: 16px; line-height: 22px; }
+.sfm-rd .rd-fila-boton small { font-size: 14px; line-height: 20px; color: var(--rd-suave); }
+
+/* ── Etiquetas de músculo: paleta apagada por grupo, siempre con el nombre (ver musculos.ts) ── */
+.rd-musculo {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 3px 10px 3px 8px;
+  /* 14 px: con menos, la tilde de la í de Barlow se confunde con el punto («Biceps»). */
+  border-radius: 999px; font: 600 14px/18px "Barlow", system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap;
+  color: var(--rd-m-texto); background: var(--rd-m-fondo);
+}
+.rd-musculo__punto { width: 7px; height: 7px; border-radius: 50%; background: var(--rd-m-texto, currentColor); flex: none; }
+.rd-musculo--pecho { --rd-m-texto: #a8c0dc; --rd-m-fondo: #222b35; }
+.rd-musculo--espalda { --rd-m-texto: #afa8dc; --rd-m-fondo: #242235; }
+.rd-musculo--hombros { --rd-m-texto: #caa8dc; --rd-m-fondo: #2f2235; }
+.rd-musculo--brazos { --rd-m-texto: #dca8d3; --rd-m-fondo: #352232; }
+.rd-musculo--piernas { --rd-m-texto: #a8d6dc; --rd-m-fondo: #223335; }
+.rd-musculo--gluteos { --rd-m-texto: #dca8bd; --rd-m-fondo: #352229; }
+.rd-musculo--core { --rd-m-texto: #c3c5c9; --rd-m-fondo: #23252a; }
+.fila__detalle .rd-musculo, .sfm-row-body small .rd-musculo { margin-right: 8px; vertical-align: 1px; }
+.fila__marcador { display: grid; place-items: center; color: var(--rd-m-texto); background: var(--rd-m-fondo); }
+
+/* ════════════════════════════════════════════════════════════════════════
+ * Pantallas anteriores con el lenguaje del boceto (solo aspecto).
+ * Biblioteca, ficha del cliente, editor de programa, Entrenar juntos y
+ * Medidas / Fotos siguen con su marcado y su lógica; aquí sólo cambian la
+ * letra (Barlow, títulos en Barlow Condensed 700), la cabecera con textura,
+ * las tarjetas y los botones. Selectores con `.sfm-shell.sfm-rd-shell` para
+ * ganar a coach-ios.css y cliente-ios.css sin depender del orden de carga.
+ * ════════════════════════════════════════════════════════════════════════ */
+.sfm-shell.sfm-rd-shell { --sfm-ui-font: Barlow, system-ui, sans-serif; --sfm-surface: #141618; --sfm-raised: #1b1c1f; font-family: Barlow, system-ui, sans-serif; }
+.sfm-rd-shell .sfm-hoja, .sfm-rd-shell .hoja__panel { font-family: Barlow, system-ui, sans-serif; }
+
+/* Cabecera de pantalla (Biblioteca, ficha del cliente…) con textura, como Hoy. */
+.sfm-shell.sfm-rd-shell .sfm-cabecera {
+  position: relative; isolation: isolate; margin: 0 -16px; padding: 24px 16px 20px; border-bottom: 1px solid #ffffff12;
+}
+.sfm-shell.sfm-rd-shell .sfm-cabecera::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5; background: url(/rediseno/textura-cabecera.jpg) center / cover;
+}
+.sfm-shell.sfm-rd-shell .sfm-cabecera h1,
+.sfm-shell.sfm-rd-shell .sfm-client-detail .sfm-cabecera h1,
+.sfm-shell.sfm-rd-shell .pantalla__titulo {
+  font: 700 40px/40px "Barlow Condensed", sans-serif; letter-spacing: 0; text-transform: none; color: #f2f2f0;
+}
+.sfm-shell.sfm-rd-shell .sfm-client-detail .sfm-cabecera h1 { font-size: 34px; line-height: 36px; overflow-wrap: anywhere; }
+.sfm-shell.sfm-rd-shell .sfm-cabecera .sfm-eyebrow { font: 400 14px/20px Barlow, sans-serif; color: #a5a6a8; }
+.sfm-shell.sfm-rd-shell .sfm-cabecera :is(.sfm-icon-button, .sfm-avatar) { border-radius: 12px; border: 1px solid #6f7175; background: #1b1c1f; }
+.sfm-shell.sfm-rd-shell .sfm-cabecera .sfm-avatar { border-radius: 999px; border-color: #ffffff12; font: 600 14px/1 Barlow, sans-serif; }
+.sfm-shell.sfm-rd-shell .pantalla { position: relative; isolation: isolate; margin: 0 -16px 16px; padding: 24px 16px 20px; border-bottom: 1px solid #ffffff12; }
+.sfm-shell.sfm-rd-shell .pantalla::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5; background: url(/rediseno/textura-cabecera.jpg) center / cover;
+}
+.sfm-shell.sfm-rd-shell .pantalla__sub { color: #a5a6a8; font-size: 14px; }
+
+/* Títulos de sección y de hoja. */
+.sfm-shell.sfm-rd-shell .sfm-main :is(h2, .sfm-section-heading h2, .sfm-access-card h2):not(.sfm-rd h2),
+.sfm-shell.sfm-rd-shell :is(.sfm-hoja, .hoja__panel) :is(h2, .hoja__titulo) {
+  font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 22px; line-height: 26px; letter-spacing: 0;
+}
+.sfm-shell.sfm-rd-shell .sfm-main h3, .sfm-shell.sfm-rd-shell .sfm-day-card h3 { font: 600 17px/1.35 Barlow, sans-serif; letter-spacing: 0; }
+.sfm-shell.sfm-rd-shell .sfm-main section > h2.biblioteca__grupo {
+  display: flex; align-items: center; gap: 8px; margin: 24px 0 8px; padding: 0; background: #0b0c0d;
+  font: 700 20px/24px "Barlow Condensed", sans-serif; letter-spacing: .02em; color: #f2f2f0;
+}
+.sfm-shell.sfm-rd-shell .biblioteca__grupo .rd-musculo__punto { width: 9px; height: 9px; }
+.sfm-shell.sfm-rd-shell :is(.sfm-eyebrow, .biblioteca__contador) { font-family: Barlow, sans-serif; color: #a5a6a8; }
+
+/* Pestañas (Programa · Actividad · Pago · Perfil; sesiones del editor…). */
+.sfm-shell.sfm-rd-shell .sfm-segmentos { background: #131417; border: 1px solid #ffffff12; border-radius: 12px; padding: 4px; gap: 4px; }
+.sfm-shell.sfm-rd-shell .sfm-segmentos button {
+  min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: #a5a6a8; font: 400 15px/1.2 Barlow, sans-serif;
+}
+.sfm-shell.sfm-rd-shell .sfm-segmentos button[aria-pressed="true"] { background: #f2f2f0; color: #0b0c0d; font-weight: 600; }
+
+/* Tarjetas y listas: superficie #141618, línea fina, radio 16. */
+.sfm-shell.sfm-rd-shell :is(.sfm-list, .sfm-program-grid, .grupo--pleno) {
+  border: 1px solid #ffffff12; border-radius: 16px; background: #141618; overflow: hidden;
+}
+.sfm-shell.sfm-rd-shell .sfm-list { padding: 0 16px; }
+.sfm-shell.sfm-rd-shell .sfm-list > .sfm-row:last-child { border-bottom: 0; }
+.sfm-shell.sfm-rd-shell .sfm-row strong { font: 600 16px/24px Barlow, sans-serif; }
+.sfm-shell.sfm-rd-shell .sfm-row small { font-size: 14px; line-height: 20px; color: #a5a6a8; }
+.sfm-shell.sfm-rd-shell .sfm-day-card { background: transparent; }
+.sfm-shell.sfm-rd-shell .sfm-day-card .sfm-eyebrow,
+.sfm-shell.sfm-rd-shell .sfm-ordinal {
+  font: 600 13px/16px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #a5a6a8;
+}
+.sfm-shell.sfm-rd-shell :is(.sfm-access-card, .sfm-callout, .sfm-coach-payment, .sfm-coach-review-card, .sfm-superserie) {
+  border: 1px solid #ffffff12; border-radius: 16px; background: #111214;
+}
+.sfm-shell.sfm-rd-shell .sfm-callout .sfm-eyebrow { font: 600 13px/16px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.sfm-shell.sfm-rd-shell .sfm-metrics strong { font: 700 30px/1 "Barlow Condensed", sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+/* Botones: rojo sólo en la acción principal. */
+.sfm-shell.sfm-rd-shell .sfm-primary {
+  min-height: 52px; border: 0; border-radius: 12px; background: #db3027; color: #fff;
+  font: 700 20px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em;
+}
+.sfm-shell.sfm-rd-shell .sfm-secondary {
+  min-height: 48px; border: 1px solid #6f7175; border-radius: 12px; background: #1b1c1f; color: #f2f2f0;
+  font: 700 18px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em;
+}
+.sfm-shell.sfm-rd-shell :is(.sfm-text-button, .rd-ver-todo) { font: 600 14px/1.2 Barlow, sans-serif; color: #f2f2f0; min-height: 44px; }
+.sfm-shell.sfm-rd-shell .sfm-text-button.sfm-danger, .sfm-shell.sfm-rd-shell .sfm-text-button--peligro { color: #ff8a80; }
+.sfm-shell.sfm-rd-shell .rd-ver-todo { width: 100%; justify-content: center; border: 0; border-top: 1px solid #ffffff12; background: transparent; }
+.sfm-shell.sfm-rd-shell .sfm-icon-button { border-radius: 12px; border: 1px solid #6f7175; background: #1b1c1f; color: #f2f2f0; }
+.sfm-shell.sfm-rd-shell .sfm-unir { border-radius: 999px; border: 1px solid #6f7175; color: #f2f2f0; font: 600 13px/1 Barlow, sans-serif; }
+
+/* Campos y buscador. */
+.sfm-shell.sfm-rd-shell :is(.sfm-field input, .sfm-field select, .sfm-field textarea, .sfm-search, .busca input) {
+  border: 1px solid #6f7175; border-radius: 12px; background: #0e1012; color: #f2f2f0; font-family: Barlow, sans-serif;
+}
+.sfm-shell.sfm-rd-shell .sfm-field > span { font: 600 13px/16px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #a5a6a8; }
+.sfm-shell.sfm-rd-shell .busca { border-radius: 12px; background: #0e1012; }
+.sfm-shell.sfm-rd-shell .biblioteca__barra { background: #0b0c0d; }
+.sfm-shell.sfm-rd-shell .biblioteca__filtrar {
+  min-height: 44px; border: 1px solid #6f7175; border-radius: 12px; background: #1b1c1f; color: #f2f2f0; font: 600 14px/1.2 Barlow, sans-serif;
+}
+.sfm-shell.sfm-rd-shell .biblioteca__filtrar--activo { border-color: #f2f2f0; }
+.sfm-shell.sfm-rd-shell .pastilla { border-radius: 999px; border: 1px solid #6f7175; background: #1b1c1f; color: #f2f2f0; }
+.sfm-shell.sfm-rd-shell .fila__titulo { font: 600 16px/1.35 Barlow, sans-serif; letter-spacing: 0; }
+.sfm-shell.sfm-rd-shell .fila__detalle {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; white-space: normal; font-size: 13px; line-height: 18px; color: #a5a6a8;
+}
+.sfm-shell.sfm-rd-shell .fila__detalle .rd-musculo { margin-right: 0; }
+.sfm-shell.sfm-rd-shell .fila__miniatura { border-radius: 10px; background: #1b1c1f; object-fit: cover; }
+.sfm-shell.sfm-rd-shell .sfm-segmentos:has(> button:nth-child(4)) button { padding-inline: 4px; font-size: 13px; line-height: 1.15; }
+.sfm-shell.sfm-rd-shell :is(.sfm-suscripcion-estado, .sfm-profile-data) {
+  padding: 16px; border: 1px solid #ffffff12; border-radius: 16px; background: #111214;
+}
+.sfm-shell.sfm-rd-shell .sfm-suscripcion-estado p { margin: 8px 0 0; font-size: 15px; line-height: 22px; }
+.sfm-shell.sfm-rd-shell .sfm-profile-data dt { font: 600 13px/16px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #a5a6a8; }
+.sfm-shell.sfm-rd-shell .sfm-profile-data dd { font: 400 16px/24px Barlow, sans-serif; color: #f2f2f0; }
+.sfm-shell.sfm-rd-shell .sfm-client-goal { margin-top: 12px; color: #a5a6a8; font-size: 14px; }
+/* Entrenar juntos: la barra de modo, neutra (el rojo queda para la acción principal). */
+.sfm-shell.sfm-rd-shell .sfm-modebar { background: #131417; border-bottom: 1px solid #ffffff12; font: 600 14px/1.3 Barlow, sans-serif; }
+.sfm-shell.sfm-rd-shell .sfm-modebar :is(a, button) { color: #f2f2f0; font: 600 14px/1.3 Barlow, sans-serif; }
+/* Entrenar: la pregunta del RIR en palabras, como el boceto; «RIR» pequeño y secundario. */
+.sfm-rd-shell .sfm-main--client .etiqueta-campo--pregunta {
+  font: 600 15px/20px Barlow, sans-serif; letter-spacing: 0; text-transform: none; color: #f2f2f0;
+}
+.sfm-rd-shell .sfm-main--client .etiqueta-campo--pregunta small {
+  margin-left: 4px; font: 600 11px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; color: #a5a6a8;
+}
+
+/* ---------- Toque de app nativa (coach y cliente) ----------
+   Una sola regla para los dos paneles. Al apoyar el dedo la respuesta es
+   inmediata (duración 0 en :active); al soltar vuelve con una curva de muelle.
+   Se usa la propiedad `scale` y no `transform`, para no pisar transforms de
+   colocación (los puntos de la gráfica ya se rompieron por eso; igual se
+   excluyen). Lo deshabilitado no reacciona. */
+.sfm-shell.sfm-rd-shell {
+  --toque-muelle: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --toque-vuelta: 420ms;
+  --toque-resalte: rgba(255, 255, 255, 0.08);
+}
+
+/* Filas y tarjetas: se iluminan como una celda de iOS. */
+.sfm-shell.sfm-rd-shell :is(.rd-fila, .rd-fila-boton, .rd-tarjeta-enlace, .sfm-row, a.sfm-next-card, button.fila, a.fila, .sfm-list > a, .sfm-list > button) {
+  transition: background-color 300ms ease;
+}
+.sfm-shell.sfm-rd-shell :is(.rd-fila, .rd-fila-boton, .rd-tarjeta-enlace, .sfm-row, a.sfm-next-card, button.fila, a.fila, .sfm-list > a, .sfm-list > button):not(:disabled):not([aria-disabled="true"]):active {
+  background-color: var(--toque-resalte);
+  transition-duration: 0s;
+}
+
+/* Botones: ceden de forma visible y rebotan al soltar. */
+.sfm-shell.sfm-rd-shell :is(button, a.rd-principal, a.rd-secundario, a.rd-contorno, a.rd-boton-icono, a.rd-filtro, a.sfm-primary, a.sfm-secondary, a.rd-cambiar):not(.rd-fila, .rd-fila-boton, .rd-tarjeta-enlace, .sfm-row, .fila, .sfm-list > button, .grafica-progreso__boton, .pestanas__boton, .rd-enlace, .sfm-text-button, .enlace, .rd-ver-todo, .sfm-segmentos button, .rd-segmentos button) {
+  transition:
+    scale var(--toque-vuelta) var(--toque-muelle),
+    opacity 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+.sfm-shell.sfm-rd-shell :is(button, a.rd-principal, a.rd-secundario, a.rd-contorno, a.rd-boton-icono, a.rd-filtro, a.sfm-primary, a.sfm-secondary, a.rd-cambiar):not(.rd-fila, .rd-fila-boton, .rd-tarjeta-enlace, .sfm-row, .fila, .sfm-list > button, .grafica-progreso__boton, .pestanas__boton, .rd-enlace, .sfm-text-button, .enlace, .rd-ver-todo, .sfm-segmentos button, .rd-segmentos button):not(:disabled):not([aria-disabled="true"]):active {
+  scale: 0.96;
+  opacity: 0.88;
+  transform: none;
+  transition-duration: 0s;
+}
+
+/* Enlaces de texto y segmentos: se apagan, como los botones de texto de iOS. */
+.sfm-shell.sfm-rd-shell :is(.rd-enlace, .sfm-text-button, .enlace, .rd-ver-todo, .sfm-segmentos button, .rd-segmentos button, .sfm-brand-actions > a, [data-tour="volver-coach"]) {
+  transition: opacity 260ms ease, background-color 200ms ease, color 200ms ease;
+}
+.sfm-shell.sfm-rd-shell :is(.rd-enlace, .sfm-text-button, .enlace, .rd-ver-todo, .sfm-segmentos button, .rd-segmentos button, .sfm-brand-actions > a, [data-tour="volver-coach"]):not(:disabled):not([aria-disabled="true"]):active {
+  opacity: 0.5;
+  transform: none;
+  transition-duration: 0s;
+}
+
+/* Pestañas: el icono se hunde al tocar y da un pequeño salto al quedar elegido. */
+.sfm-shell.sfm-rd-shell .sfm-tabbar a:active { background: transparent; }
+.sfm-shell.sfm-rd-shell .sfm-tabbar a svg { transition: scale var(--toque-vuelta) var(--toque-muelle); }
+.sfm-shell.sfm-rd-shell .sfm-tabbar a:active svg { scale: 0.84; transition-duration: 0s; }
+.sfm-shell.sfm-rd-shell .sfm-tabbar a.active svg { animation: rd-salto-pestana 460ms var(--toque-muelle); }
+@keyframes rd-salto-pestana {
+  0% { scale: 0.84; }
+  55% { scale: 1.12; }
+  100% { scale: 1; }
+}
+
+/* El buscador también responde: el borde se aclara al tocarlo. */
+.sfm-shell.sfm-rd-shell :is(.rd-buscador, input[type="search"]) { transition: border-color 200ms ease, background-color 200ms ease; }
+.sfm-shell.sfm-rd-shell :is(.rd-buscador:active, .rd-buscador:focus-within, input[type="search"]:active, input[type="search"]:focus) { border-color: #6f7175; }
+
+/* Movimiento reducido: sólo opacidad, sin escalas ni saltos. */
+@media (prefers-reduced-motion: reduce) {
+  .sfm-shell.sfm-rd-shell :is(button, a[href]):active,
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a:active svg {
+    scale: none !important;
+    transform: none !important;
+  }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a.active svg { animation: none; }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a:active { opacity: 0.6; }
+  .sfm-shell.sfm-rd-shell :is(button, a.rd-principal, a.rd-secundario, a.rd-contorno, a.rd-boton-icono, a.sfm-primary, a.sfm-secondary):not(:disabled):active { opacity: 0.6; }
+}
+
+/* Botón que espera al servidor: dice lo que hace («Publicando…») y gira un
+   indicador. Sigue legible: no se apaga como un botón deshabilitado. */
+.sfm-shell.sfm-rd-shell .boton-trabajando,
+.sfm-shell.sfm-rd-shell .boton-trabajando:disabled {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  opacity: 1; cursor: progress;
+}
+.sfm-shell.sfm-rd-shell .boton-trabajando svg { display: none; }
+.sfm-shell.sfm-rd-shell .boton-trabajando::after {
+  content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: rd-girar 700ms linear infinite;
+}
+@keyframes rd-girar { to { rotate: 360deg; } }
+@keyframes rd-latir { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .sfm-shell.sfm-rd-shell .boton-trabajando::after { animation: rd-latir 1.2s ease-in-out infinite; }
+}
+
+/* ==========  iPhone Duo y pantallas más anchas o más bajas que un iPhone  ==========
+   Medido en el simulador (iOS 27.2):
+     · Duo cerrado: 382×580 en Safari y 382×≈640 instalada. Safari, o la hora y
+       el wifi, ocupan una columna de 84 pt a la derecha de los 466 del cristal.
+     · Duo abierto en vertical: 669 de ancho. En horizontal: 951×537 en Safari
+       y ≈867×669 instalada.
+   Dos familias de consultas, ambas sólo CSS (al plegar, desplegar o girar se
+   recoloca solo, sin recargar y sin tocar la serie que se está registrando):
+     · Estrecha y baja: hasta 389 px de ancho y 700 de alto. Es el Duo cerrado,
+       y también el iPhone SE y el mini en Safari, que reciben el diseño
+       compacto. Ningún iPhone de 390 o más cambia, ni siquiera en Safari, donde
+       su alto baja de 700: en 390×844 no se mueve ni un píxel.
+     · Entre 441 y 959 px de ancho y desde 500 de alto: el Duo abierto. Ningún
+       iPhone en horizontal llega a 500 de alto, y desde 960 manda el diseño de
+       portátil del coach, que no se toca. En horizontal (desde 800 de ancho y
+       hasta 760 de alto) las pestañas pasan a una columna a la izquierda; el
+       iPad en vertical (768×1024) y el Duo en vertical las conservan abajo.
+   Las zonas seguras (barra de estado, indicador de inicio y esquinas
+   redondeadas del Duo, radio 55–59 pt) entran en las cuentas con env(). */
+
+/* ---- Ancha: el contenido no se estira; una columna centrada ---- */
+@media (min-width: 441px) and (max-width: 959px) and (min-height: 500px) {
+  .sfm-shell.sfm-rd-shell {
+    --rd-columna: 508px;          /* ancho útil del contenido del cliente */
+    --rd-columna-coach: 600px;    /* y del coach */
+  }
+  /* Cliente: la cabecera sigue a sangre (textura), con el texto alineado a la columna. */
+  .sfm-shell--client.sfm-rd-shell .sfm-main--client {
+    width: 100%; max-width: calc(var(--rd-columna) + 32px); margin-inline: auto;
+  }
+  .sfm-shell--client .sfm-client-header.sfm-rd-cabecera {
+    padding-inline: max(16px, calc((100% - var(--rd-columna)) / 2));
+  }
+  /* Coach: misma idea con su columna. */
+  .sfm-shell--coach.sfm-rd-shell .sfm-main {
+    width: 100%; max-width: calc(var(--rd-columna-coach) + 32px); margin-inline: auto;
+  }
+  /* El GIF de Hoy conserva su 3:2 salvo que no quepa: entonces se recorta por
+     abajo para que «Comenzar entrenamiento» quede por encima de las pestañas.
+     530 px = cabecera, días, textos, cifras, botón y pestañas. */
+  .sfm-rd .rd-sesion-media {
+    max-height: max(160px, calc(100dvh - 530px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
+}
+
+/* ---- Baja: Duo cerrado, iPhone SE y mini en Safari, y el Duo abierto en horizontal ---- */
+@media (max-width: 389px) and (max-height: 700px),
+       (min-width: 441px) and (max-width: 959px) and (min-height: 500px) and (max-height: 760px) {
+  /* Hoy del cliente: el GIF al lado del título; cifras y botón debajo. */
+  .sfm-rd .rd-sesion {
+    display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    grid-template-areas: "media titulo" "cifras cifras" "boton boton";
+  }
+  .sfm-rd .rd-sesion-cuerpo { display: contents; }
+  .sfm-rd .rd-sesion-media { grid-area: media; height: auto; max-height: none; align-self: start; }
+  .sfm-rd .rd-sesion-cuerpo > div:first-child { grid-area: titulo; align-self: center; padding: 12px 16px; }
+  .sfm-rd .rd-sesion-cuerpo > .aviso { grid-column: 1 / -1; margin: 0 16px 16px; }
+  .sfm-rd .rd-sesion-cuerpo > .rd-cifras { grid-area: cifras; margin: 16px 16px 0; }
+  .sfm-rd .rd-sesion-cuerpo > .rd-principal { grid-area: boton; width: auto; margin: 16px; }
+
+  /* Entrenar: lo mismo, más apretado, para que «Completar serie» se vea sin bajar. */
+  .sfm-rd-shell .sfm-main--client .entreno__identidad { grid-template-columns: 96px minmax(0, 1fr); margin-top: 8px; row-gap: 4px; }
+  .sfm-rd-shell .sfm-main--client .entreno__identidad > .sfm-workout-image { width: 96px; height: 64px; }
+  /* Controles a 44 px, la medida mínima de toque de Apple, en vez de 48–52.
+     «Más opciones» conserva su zona de 44 px y solo deja de empujar la fila. */
+  .sfm-rd-shell .sfm-main--client .serie .serie__cabecera { min-height: 32px; }
+  .sfm-rd-shell .sfm-main--client .serie .serie__opciones:not([open]) > summary { margin-block: -6px; }
+  .sfm-rd-shell .sfm-main--client .serie .paso__boton,
+  .sfm-rd-shell .sfm-main--client .serie .campo .valor { min-height: 44px; height: 44px; }
+  .sfm-rd-shell .sfm-main--client .serie .sfm-rir-segments button { min-height: 44px; height: 44px; padding-block: 6px; }
+  .sfm-rd-shell .sfm-main--client .serie .boton-guardar:not(.boton-guardar--secundario) { min-height: 48px; }
+  .sfm-rd-shell .sfm-main--client .entreno__nombre { font-size: 26px; line-height: 28px; }
+  .sfm-rd-shell .sfm-main--client .entreno__series { margin-top: 6px; }
+  .sfm-rd-shell .sfm-main--client .serie:not(.serie--hecha):not(.serie--pendiente) { padding: 12px; }
+  .sfm-main--client .serie .serie__cabecera { margin-bottom: 2px; }
+  .sfm-main--client .serie .serie__campos { row-gap: 8px; }
+  .sfm-main--client .serie .campo--rir { padding-top: 8px; }
+  .sfm-main--client .serie .sfm-rir-segments { margin-top: 4px; }
+  .sfm-main--client .serie .serie__pie { margin-top: 8px; gap: 6px; }
+}
+
+/* ---- Apaisada (Duo abierto en horizontal): dos columnas ---- */
+@media (min-width: 800px) and (max-width: 959px) and (min-height: 500px) and (max-height: 760px) {
+  .sfm-shell.sfm-rd-shell { --rd-columna: 880px; --rd-columna-coach: 760px; }
+  .sfm-shell--client.sfm-rd-shell { --sfm-width: 1080px; }
+  .sfm-shell--client.sfm-rd-shell .sfm-main--client {
+    padding-right: max(16px, calc(env(safe-area-inset-right) + 8px));
+  }
+
+  /* Pestañas en una columna a la izquierda, como iOS pone la hora y el wifi en
+     una a la derecha: Hoy gana los 76 px de la barra de abajo. La columna se
+     come la zona segura izquierda; el contenido ocupa el resto del ancho. */
+  .sfm-shell.sfm-rd-shell {
+    --rd-riel: calc(84px + env(safe-area-inset-left, 0px));
+    /* Sin barra abajo: lo que se apilaba encima de ella baja hasta el borde. */
+    --alto-pestanas: 0px;
+    max-width: none; padding-left: var(--rd-riel);
+  }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar {
+    top: 0; bottom: 0; left: 0; transform: none; width: var(--rd-riel); height: auto;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 0 calc(12px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+    border-top: 0; border-right: 1px solid #ffffff12;
+  }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a { flex: none; min-height: 64px; font-size: 12px; }
+  /* El indicador rojo, en el borde que da al contenido (abajo iba arriba). */
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a.active::before { top: 50%; left: auto; right: 0; width: 3px; height: 28px; margin: -14px 0 0; }
+  /* Progreso de la sesión y descanso: centrados en el contenido, sobre el borde de abajo. */
+  .sfm-shell--client.sfm-rd-shell .sfm-main--client .progreso-sesion {
+    left: calc(50% + var(--rd-riel) / 2);
+    width: min(calc(100% - var(--rd-riel) - 40px), 696px);
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--alto-cronometro, 0px));
+  }
+  .sfm-shell--client.sfm-rd-shell .descanso {
+    left: calc(50% + var(--rd-riel) / 2); right: auto; transform: translateX(-50%);
+    width: min(calc(100% - var(--rd-riel) - 40px), 696px);
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Hoy del cliente: el GIF junto a la sesión; «Tu semana» y los pasos, lado a lado. */
+  .sfm-today.sfm-rd {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start;
+  }
+  .sfm-today.sfm-rd > * { grid-column: 1 / -1; }
+  .sfm-today.sfm-rd > .rd-semana { grid-column: 1; }
+  .sfm-today.sfm-rd > :is(.rd-aviso, .rd-seccion) { grid-column: 2; }
+  .sfm-today.sfm-rd > .rd-seccion { margin-top: 16px; }
+  .sfm-rd .rd-sesion {
+    grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+    grid-template-areas: "media titulo" "media cifras" "media boton";
+    grid-template-rows: auto auto 1fr;
+  }
+  .sfm-rd .rd-sesion-media { grid-row: 1 / -1; }
+  .sfm-rd .rd-sesion-cuerpo > div:first-child { align-self: start; padding: 16px 16px 0; }
+  .sfm-rd .rd-sesion-cuerpo > .rd-principal { align-self: start; }
+
+  /* Entrenar: el ejercicio, su GIF y la última vez a la izquierda; la serie a la derecha. */
+  .sfm-main--client .entreno__ejercicio {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px;
+    /* Las filas de la izquierda van a su alto; lo que sobre de la columna de
+       las series cae en la última fila, no entre los textos. */
+    grid-template-rows: repeat(6, auto) 1fr; align-items: start;
+  }
+  .sfm-main--client .entreno__ejercicio > * { grid-column: 1; }
+  .sfm-main--client .entreno__ejercicio > .entreno__series { grid-column: 2; grid-row: 1 / -1; margin-top: 8px; }
+  .sfm-rd-shell .sfm-main--client .entreno__identidad { grid-template-columns: minmax(0, 1fr); }
+  .sfm-rd-shell .sfm-main--client .entreno__identidad > * { grid-column: 1; }
+  .sfm-rd-shell .sfm-main--client .entreno__identidad > .sfm-workout-image {
+    grid-row: auto; width: 100%; height: auto; aspect-ratio: 3 / 2;
+    max-height: calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  /* Hoy del coach: las tarjetas en rejilla de dos. */
+  .sfm-rd.rd-hoy-coach {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; align-items: start; grid-auto-flow: row dense;
+  }
+  .sfm-rd.rd-hoy-coach > :is(.rd-cabecera, .rd-tarjeta-enlace, .rd-vacio) { grid-column: 1 / -1; }
+  .sfm-rd.rd-hoy-coach > :is(.rd-tarjeta, .rd-seccion):not(.rd-vacio) { margin-top: 16px; }
+}
+
+/* ---- Estrecha y baja (Duo cerrado, iPhone SE y mini en Safari) ----
+   Hoy: lo que faltaba para que «Comenzar entrenamiento» respire sobre las
+   pestañas sale de la cabecera (la misma marca, con menos aire) y de las cifras.
+   Entrenar: en 382 de ancho el plan del ejercicio partía en dos líneas y la
+   barra de arriba sobraba 8 px. El plan queda en una línea (lo completo está
+   en la ficha, tocando la foto) y la barra baja a los 44 px de toque. */
+@media (max-width: 389px) and (max-height: 700px) {
+  .sfm-shell--client .sfm-client-header.sfm-rd-cabecera { padding-top: 14px; padding-bottom: 12px; }
+  .sfm-shell--client .sfm-rd-cabecera > div:first-child { gap: 2px; }
+  .sfm-shell--client .sfm-rd-cabecera h1 { font-size: 32px; line-height: 34px; }
+  .sfm-rd .rd-cifras > div { padding: 8px 10px; }
+  .sfm-rd .rd-cifras strong { font-size: 24px; line-height: 24px; }
+  .sfm-rd .rd-sesion-cuerpo > .rd-principal { min-height: 48px; }
+  .sfm-rd-shell .sfm-main--client .entreno__barra { min-height: 52px; padding-top: 2px; padding-bottom: 6px; }
+  .sfm-rd-shell .sfm-main--client .entreno__barra :is(.entreno__salir, .entreno__mas) { min-height: 44px; height: 44px; }
+  .sfm-rd-shell .sfm-main--client .entreno__plan { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sfm-rd-shell .sfm-main--client .entreno__identidad { margin-top: 6px; }
+  .sfm-rd-shell .sfm-main--client .referencias { padding-top: 0; padding-bottom: 4px; }
+  .sfm-rd-shell .sfm-main--client .entreno__ejercicio { gap: 4px; }
+}

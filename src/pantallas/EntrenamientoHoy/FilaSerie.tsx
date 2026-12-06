@@ -1,4 +1,5 @@
 import { OpcionesSerie } from "./OpcionesSerie";
+import { vibrar } from '../../aplicacion/haptica'
 import { segunCantidad } from '../../logica/plural'
 import { useAyuda } from "../../producto/ayuda-contexto";
 /**
@@ -32,6 +33,7 @@ import type { NuevaSerie } from '../../aplicacion/useEntrenamiento'
 import { Icono } from '../../producto/ui'
 import { anomaliaDePeso, anomaliaDeReps, esTecleoValido, leerNumero } from '../../logica/valorAnomalo'
 import { claseDeLongitud } from '../../logica/longitudNumero'
+import { numero } from '../../rediseno/formato'
 
 /** Pausa sin tocar la serie antes de guardar su borrador. */
 export const ESPERA_BORRADOR_MS = 2000
@@ -274,6 +276,8 @@ export function FilaSerie({
     borradorPendiente.current = null
     setError('')
     setGuardadoFallido(false)
+    // Dentro del toque: en iPhone la vibración sólo funciona ahí.
+    if (!registrada) vibrar('exito')
     setGuardando(true)
     try {
       const valores = {
@@ -477,7 +481,7 @@ export function FilaSerie({
           )}
           {hecha ? (
             <output className="valor" aria-label={`Peso de la ${etiqueta}`}>
-              {registrada.pesoRegistradoLb}
+              {numero(registrada.pesoRegistradoLb)}
             </output>
           ) : editandoPeso ? (
             <EntradaNumero
@@ -583,8 +587,12 @@ export function FilaSerie({
         </div>
 
         <div className="campo campo--rir">
-          {conEtiquetas && <span className="etiqueta-campo">RIR</span>}
-          {!hecha && ayuda?.esCliente && <span className="sfm-rir-help">¿Cuántas repeticiones más podrías hacer?</span>}
+          {/* Al cliente se le pregunta en palabras; «RIR» queda pequeño, para quien lo conozca. */}
+          {!hecha && ayuda?.esCliente ? (
+            <span className="etiqueta-campo etiqueta-campo--pregunta">
+              ¿Cuántas repeticiones más podrías hacer? <small>RIR</small>
+            </span>
+          ) : conEtiquetas && <span className="etiqueta-campo">RIR</span>}
           {hecha ? (
             <output className="valor" aria-label={`RIR de la ${etiqueta}`}>
               {formatearRir(registrada.rir)}

@@ -61,3 +61,18 @@ it('si falla, conserva lo tecleado, lo dice y ofrece «Reintentar»', async () =
   await waitFor(() => expect(onGuardar).toHaveBeenCalledTimes(2))
   await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
 })
+
+it('al cliente el RIR se le pregunta en palabras; al coach le sigue diciendo «RIR»', async () => {
+  const { ContextoAyuda } = await import('../../producto/ayuda-contexto')
+  const fila = (esCliente: boolean) => (
+    <ContextoAyuda.Provider value={{ esCliente, confirmarSerie: vi.fn() } as never}>
+      <FilaSerie numeroSerie={1} ejercicio={ejercicio} repMin={1} conEtiquetas onGuardar={vi.fn()} onCorregir={vi.fn()} />
+    </ContextoAyuda.Provider>
+  )
+  const { rerender } = render(fila(true))
+  expect(screen.getByText(/¿Cuántas repeticiones más podrías hacer\?/)).toBeInTheDocument()
+  expect(screen.getByRole('group', { name: `RIR de la ${etiqueta}` })).toBeInTheDocument()
+  rerender(fila(false))
+  expect(screen.queryByText(/¿Cuántas repeticiones más/)).toBeNull()
+  expect(screen.getByText('RIR')).toBeInTheDocument()
+})

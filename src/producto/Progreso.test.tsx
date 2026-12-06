@@ -20,3 +20,15 @@ it('el coach ve progreso por ejercicio con los valores corregidos y RIR', async 
   await userEvent.click(screen.getByRole('button',{name:/180 lb\/lado.*Peso/}))
   expect(screen.getByRole('status')).toHaveTextContent('180 lb/lado × 12 · RIR 2')
 })
+
+it('«Tu recorrido» enseña las 3 últimas sesiones y el resto tras «Ver todo»', async () => {
+  const { ListaSesiones } = await import('./Progreso')
+  const sesiones = [1, 2, 3, 4, 5].map((d) => ({ id: `e${d}`, participanteId: 'qa', plantillaDiaId: 'dia', fecha: `2026-11-0${d}`, completadaEn: `2026-11-0${d}T12:00:00Z`, prescripcion: { nombre: `Día ${d}`, slots: [] } }))
+  render(<ListaSesiones sesiones={sesiones as never} obtenerSeries={async () => []} limite={3} />)
+  expect(screen.getByText('Día 5')).toBeInTheDocument()
+  expect(screen.getByText('Día 3')).toBeInTheDocument()
+  expect(screen.queryByText('Día 2')).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Ver todo (5)' }))
+  expect(screen.getByText('Día 1')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Ver menos' })).toBeInTheDocument()
+})

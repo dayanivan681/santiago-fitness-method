@@ -23,6 +23,28 @@ export interface Novedad {
 /** De la más reciente a la más antigua. */
 export const NOVEDADES: readonly Novedad[] = [
   {
+    id: "2026-12-06-cliente-rediseno",
+    fecha: "2026-12-06",
+    audiencia: "cliente",
+    titulo: "Tu app, más clara",
+    puntos: [
+      "En Hoy ves tu sesión de un vistazo: ejercicios, series, minutos y cómo va tu semana.",
+      "Al entrenar tienes a mano lo que levantaste la última vez.",
+      "En Progreso aparecen tus logros: tu racha, tus récords y las sesiones completas.",
+    ],
+  },
+  {
+    id: "2026-12-06-coach-rediseno",
+    fecha: "2026-12-06",
+    audiencia: "coach",
+    titulo: "Tu panel, renovado",
+    puntos: [
+      "En Hoy ves de un vistazo cuántas sesiones llevan tus clientes esta semana, quién va al ritmo y qué programas tienes por revisar.",
+      "En Clientes filtras con un toque quién va tarde, quién tiene el programa sin publicar y quién tiene pagos pendientes.",
+      "La biblioteca muestra cada ejercicio con el color de su músculo, y lo que guardas se aplica al momento.",
+    ],
+  },
+  {
     id: "2026-11-22-cliente-registro-series",
     fecha: "2026-11-22",
     audiencia: "cliente",

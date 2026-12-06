@@ -6,6 +6,7 @@ import { ETIQUETA_EQUIPO } from "./etiquetasBiblioteca";
 import { pasarACincoDias, puedePasarACincoDias } from "./cincoDias";
 import type { SlotPlantilla } from "../dominio/tipos";
 import { ErrorVisible, Hoja, Icono } from "./ui";
+import { EtiquetaMusculo } from "../rediseno/ui";
 import {
   ajustarSeries,
   bloquesDe,
@@ -139,6 +140,7 @@ export function EditorPlan({
                     <span className="sfm-row-body">
                       <strong>{e?.nombre ?? "Variante pendiente"}</strong>
                       <small>
+                        {e && <EtiquetaMusculo musculo={e.musculoPrimario} />}
                         {s.seriesObjetivo} × {s.repMin}–{s.repMax}
                         {pos === 0 && ` · ${s.descansoSegundos / 60} min`}
                         {pos > 0 && ultimoDelGrupo && ` · ${s.descansoSegundos / 60} min entre rondas`}
@@ -397,6 +399,7 @@ export function EditorPlan({
                 <span className="sfm-row-body">
                   <strong>{e.nombre}</strong>
                   <small>
+                    <EtiquetaMusculo musculo={e.musculoPrimario} />
                     {propios.has(e.id) && <span className="sfm-insignia-tuyo">Tuyo</span>}
                     {ETIQUETA_EQUIPO[e.equipo]}
                     {perfil.ejerciciosEvitados.includes(e.id)

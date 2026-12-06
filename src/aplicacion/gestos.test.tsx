@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { useRef } from 'react'
-import { useArrastrarParaCerrar, useDeslizarHorizontal } from './gestos'
+import { useArrastrarParaCerrar, useDeslizarHorizontal, useVolverDesdeElBorde } from './gestos'
 import { conTransicion, direccionEntre } from './transiciones'
+
+vi.mock('./instalacion', () => ({ enPantallaCompleta: () => true }))
 
 afterEach(() => {
   cleanup()
@@ -172,5 +174,58 @@ describe('deslizar en horizontal', () => {
     tocar(zona, 'touchend', 260, 100)
     expect(siguiente).not.toHaveBeenCalled()
     expect(anterior).not.toHaveBeenCalled()
+  })
+})
+
+function ConBorde({ volver }: { volver: () => void }) {
+  useVolverDesdeElBorde(volver)
+  return <button type="button" data-testid="pegado">Hoy</button>
+}
+
+describe('volver desde el borde', () => {
+  test('no escucha el scroll de todo el documento', () => {
+    const espia = vi.spyOn(document, 'addEventListener')
+    render(<ConBorde volver={vi.fn()} />)
+    expect(espia.mock.calls.filter(([tipo]) => tipo.startsWith('touch'))).toEqual([])
+    espia.mockRestore()
+  })
+  test('deslizar desde la franja del borde vuelve atrás', () => {
+    const volver = vi.fn()
+    render(<ConBorde volver={volver} />)
+    const zona = document.querySelector('.volver-borde-zona')!
+    tocar(zona, 'touchstart', 6, 300)
+    tocar(zona, 'touchmove', 40, 305)
+    tocar(zona, 'touchmove', 140, 310)
+    tocar(zona, 'touchend', 140, 310)
+    expect(volver).toHaveBeenCalledOnce()
+  })
+  test('un arrastre vertical en la franja es scroll: no se cancela ni vuelve', () => {
+    const volver = vi.fn()
+    render(<ConBorde volver={volver} />)
+    const zona = document.querySelector('.volver-borde-zona')!
+    tocar(zona, 'touchstart', 6, 300)
+    const mover = new Event('touchmove', { bubbles: true, cancelable: true })
+    Object.assign(mover, { touches: [{ clientX: 8, clientY: 200 }] })
+    zona.dispatchEvent(mover)
+    expect(mover.defaultPrevented).toBe(false)
+    tocar(zona, 'touchend', 8, 200)
+    expect(volver).not.toHaveBeenCalled()
+  })
+  test('un toque corto en la franja llega a lo que hay debajo', () => {
+    const { getByTestId } = render(<ConBorde volver={vi.fn()} />)
+    const boton = getByTestId('pegado')
+    const pulsado = vi.fn()
+    boton.addEventListener('click', pulsado)
+    document.elementFromPoint = vi.fn(() => boton)
+    const zona = document.querySelector('.volver-borde-zona')!
+    tocar(zona, 'touchstart', 6, 300)
+    tocar(zona, 'touchend', 6, 300)
+    expect(pulsado).toHaveBeenCalledOnce()
+  })
+  test('al desmontar, quita la franja', () => {
+    const { unmount } = render(<ConBorde volver={vi.fn()} />)
+    expect(document.querySelector('.volver-borde-zona')).not.toBeNull()
+    unmount()
+    expect(document.querySelector('.volver-borde-zona')).toBeNull()
   })
 })
