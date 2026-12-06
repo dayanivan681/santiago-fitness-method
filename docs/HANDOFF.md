@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** complete
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-06T02:33:18.432Z
+- **Última sincronización:** 2026-12-06T02:34:51.231Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-06T02:34:51.232Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Fluidez del scroll (PR #25, 1ae0f1d, solo staging): gesto de volver en franja de 24 px sin touchmove no pasivo global; Biblioteca con content-visibility por grupo y miniaturas de 168 px; sincronización y consultas de 4 s sin avisar si no cambia nada; barra de Entrenar sin backdrop-filter.
+- **Verificación:** npm test (1200); npm run lint; tsc -b; npm run build; Cloudflare Pages success
+- **Siguiente:** Orquestador: comprobar el scroll en staging en el teléfono del dueño
+
 
 ### 2026-12-06T02:33:18.433Z | claude-code | CLAIM
 - **Estado:** active
