@@ -635,3 +635,77 @@
 .sfm-rd-shell .sfm-main--client .etiqueta-campo--pregunta small {
   margin-left: 4px; font: 600 11px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; color: #a5a6a8;
 }
+
+/* ---------- Toque de app nativa (coach y cliente) ----------
+   Una sola regla para los dos paneles. Al apoyar el dedo la respuesta es
+   inmediata (duración 0 en :active); al soltar vuelve con una curva de muelle.
+   Se usa la propiedad `scale` y no `transform`, para no pisar transforms de
+   colocación (los puntos de la gráfica ya se rompieron por eso; igual se
+   excluyen). Lo deshabilitado no reacciona. */
+.sfm-shell.sfm-rd-shell {
+  --toque-muelle: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --toque-vuelta: 420ms;
+  --toque-resalte: rgba(255, 255, 255, 0.08);
+}
+
+/* Filas y tarjetas: se iluminan como una celda de iOS. */
+.sfm-shell.sfm-rd-shell :is(.rd-fila, .rd-fila-boton, .rd-tarjeta-enlace, .sfm-row, a.sfm-next-card, button.fila, a.fila, .sfm-list > a, .sfm-list > button) {
+  transition: background-color 300ms ease;
+}
+.sfm-shell.sfm-rd-shell :is(.rd-fila, .rd-fila-boton, .rd-tarjeta-enlace, .sfm-row, a.sfm-next-card, button.fila, a.fila, .sfm-list > a, .sfm-list > button):not(:disabled):not([aria-disabled="true"]):active {
+  background-color: var(--toque-resalte);
+  transition-duration: 0s;
+}
+
+/* Botones: ceden de forma visible y rebotan al soltar. */
+.sfm-shell.sfm-rd-shell :is(button, a.rd-principal, a.rd-secundario, a.rd-contorno, a.rd-boton-icono, a.rd-filtro, a.sfm-primary, a.sfm-secondary, a.rd-cambiar):not(.rd-fila, .rd-fila-boton, .rd-tarjeta-enlace, .sfm-row, .fila, .sfm-list > button, .grafica-progreso__boton, .pestanas__boton, .rd-enlace, .sfm-text-button, .enlace, .rd-ver-todo, .sfm-segmentos button, .rd-segmentos button) {
+  transition:
+    scale var(--toque-vuelta) var(--toque-muelle),
+    opacity 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+.sfm-shell.sfm-rd-shell :is(button, a.rd-principal, a.rd-secundario, a.rd-contorno, a.rd-boton-icono, a.rd-filtro, a.sfm-primary, a.sfm-secondary, a.rd-cambiar):not(.rd-fila, .rd-fila-boton, .rd-tarjeta-enlace, .sfm-row, .fila, .sfm-list > button, .grafica-progreso__boton, .pestanas__boton, .rd-enlace, .sfm-text-button, .enlace, .rd-ver-todo, .sfm-segmentos button, .rd-segmentos button):not(:disabled):not([aria-disabled="true"]):active {
+  scale: 0.96;
+  opacity: 0.88;
+  transform: none;
+  transition-duration: 0s;
+}
+
+/* Enlaces de texto y segmentos: se apagan, como los botones de texto de iOS. */
+.sfm-shell.sfm-rd-shell :is(.rd-enlace, .sfm-text-button, .enlace, .rd-ver-todo, .sfm-segmentos button, .rd-segmentos button, .sfm-brand-actions > a, [data-tour="volver-coach"]) {
+  transition: opacity 260ms ease, background-color 200ms ease, color 200ms ease;
+}
+.sfm-shell.sfm-rd-shell :is(.rd-enlace, .sfm-text-button, .enlace, .rd-ver-todo, .sfm-segmentos button, .rd-segmentos button, .sfm-brand-actions > a, [data-tour="volver-coach"]):not(:disabled):not([aria-disabled="true"]):active {
+  opacity: 0.5;
+  transform: none;
+  transition-duration: 0s;
+}
+
+/* Pestañas: el icono se hunde al tocar y da un pequeño salto al quedar elegido. */
+.sfm-shell.sfm-rd-shell .sfm-tabbar a:active { background: transparent; }
+.sfm-shell.sfm-rd-shell .sfm-tabbar a svg { transition: scale var(--toque-vuelta) var(--toque-muelle); }
+.sfm-shell.sfm-rd-shell .sfm-tabbar a:active svg { scale: 0.84; transition-duration: 0s; }
+.sfm-shell.sfm-rd-shell .sfm-tabbar a.active svg { animation: rd-salto-pestana 460ms var(--toque-muelle); }
+@keyframes rd-salto-pestana {
+  0% { scale: 0.84; }
+  55% { scale: 1.12; }
+  100% { scale: 1; }
+}
+
+/* El buscador también responde: el borde se aclara al tocarlo. */
+.sfm-shell.sfm-rd-shell :is(.rd-buscador, input[type="search"]) { transition: border-color 200ms ease, background-color 200ms ease; }
+.sfm-shell.sfm-rd-shell :is(.rd-buscador:active, .rd-buscador:focus-within, input[type="search"]:active, input[type="search"]:focus) { border-color: #6f7175; }
+
+/* Movimiento reducido: sólo opacidad, sin escalas ni saltos. */
+@media (prefers-reduced-motion: reduce) {
+  .sfm-shell.sfm-rd-shell :is(button, a[href]):active,
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a:active svg {
+    scale: none !important;
+    transform: none !important;
+  }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a.active svg { animation: none; }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a:active { opacity: 0.6; }
+  .sfm-shell.sfm-rd-shell :is(button, a.rd-principal, a.rd-secundario, a.rd-contorno, a.rd-boton-icono, a.sfm-primary, a.sfm-secondary):not(:disabled):active { opacity: 0.6; }
+}

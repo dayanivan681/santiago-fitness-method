@@ -1,4 +1,5 @@
 import { OpcionesSerie } from "./OpcionesSerie";
+import { vibrar } from '../../aplicacion/haptica'
 import { segunCantidad } from '../../logica/plural'
 import { useAyuda } from "../../producto/ayuda-contexto";
 /**
@@ -275,6 +276,8 @@ export function FilaSerie({
     borradorPendiente.current = null
     setError('')
     setGuardadoFallido(false)
+    // Dentro del toque: en iPhone la vibración sólo funciona ahí.
+    if (!registrada) vibrar('exito')
     setGuardando(true)
     try {
       const valores = {

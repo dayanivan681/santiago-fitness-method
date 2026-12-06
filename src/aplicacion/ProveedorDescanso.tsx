@@ -15,6 +15,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { vibrar } from './haptica'
 import {
   ContextoDescanso,
   type ControlDescanso,
@@ -81,6 +82,14 @@ export function ProveedorDescanso({ children, clavePersistencia }: Props) {
       document.removeEventListener('visibilitychange', refrescar)
     }
   }, [estado, detener])
+
+  // Fin del descanso: aviso con vibración, sólo al pasar de activo a terminado
+  // (no al recuperarlo de una visita anterior ni al saltarlo).
+  const anterior = useRef(estado.estado)
+  useEffect(() => {
+    if (anterior.current === 'activo' && estado.estado === 'terminado') vibrar('aviso')
+    anterior.current = estado.estado
+  }, [estado.estado])
 
   const control = useMemo<ControlDescanso>(
     () => ({
