@@ -743,7 +743,9 @@
        su alto baja de 700: en 390×844 no se mueve ni un píxel.
      · Entre 441 y 959 px de ancho y desde 500 de alto: el Duo abierto. Ningún
        iPhone en horizontal llega a 500 de alto, y desde 960 manda el diseño de
-       portátil del coach, que no se toca.
+       portátil del coach, que no se toca. En horizontal (desde 800 de ancho y
+       hasta 760 de alto) las pestañas pasan a una columna a la izquierda; el
+       iPad en vertical (768×1024) y el Duo en vertical las conservan abajo.
    Las zonas seguras (barra de estado, indicador de inicio y esquinas
    redondeadas del Duo, radio 55–59 pt) entran en las cuentas con env(). */
 
@@ -813,8 +815,37 @@
   .sfm-shell.sfm-rd-shell { --rd-columna: 880px; --rd-columna-coach: 760px; }
   .sfm-shell--client.sfm-rd-shell { --sfm-width: 1080px; }
   .sfm-shell--client.sfm-rd-shell .sfm-main--client {
-    padding-left: max(16px, calc(env(safe-area-inset-left) + 8px));
     padding-right: max(16px, calc(env(safe-area-inset-right) + 8px));
+  }
+
+  /* Pestañas en una columna a la izquierda, como iOS pone la hora y el wifi en
+     una a la derecha: Hoy gana los 76 px de la barra de abajo. La columna se
+     come la zona segura izquierda; el contenido ocupa el resto del ancho. */
+  .sfm-shell.sfm-rd-shell {
+    --rd-riel: calc(84px + env(safe-area-inset-left, 0px));
+    /* Sin barra abajo: lo que se apilaba encima de ella baja hasta el borde. */
+    --alto-pestanas: 0px;
+    max-width: none; padding-left: var(--rd-riel);
+  }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar {
+    top: 0; bottom: 0; left: 0; transform: none; width: var(--rd-riel); height: auto;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 0 calc(12px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+    border-top: 0; border-right: 1px solid #ffffff12;
+  }
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a { flex: none; min-height: 64px; font-size: 12px; }
+  /* El indicador rojo, en el borde que da al contenido (abajo iba arriba). */
+  .sfm-shell.sfm-rd-shell .sfm-tabbar a.active::before { top: 50%; left: auto; right: 0; width: 3px; height: 28px; margin: -14px 0 0; }
+  /* Progreso de la sesión y descanso: centrados en el contenido, sobre el borde de abajo. */
+  .sfm-shell--client.sfm-rd-shell .sfm-main--client .progreso-sesion {
+    left: calc(50% + var(--rd-riel) / 2);
+    width: min(calc(100% - var(--rd-riel) - 40px), 696px);
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--alto-cronometro, 0px));
+  }
+  .sfm-shell--client.sfm-rd-shell .descanso {
+    left: calc(50% + var(--rd-riel) / 2); right: auto; transform: translateX(-50%);
+    width: min(calc(100% - var(--rd-riel) - 40px), 696px);
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   }
 
   /* Hoy del cliente: el GIF junto a la sesión; «Tu semana» y los pasos, lado a lado. */
@@ -858,24 +889,19 @@
   .sfm-rd.rd-hoy-coach > :is(.rd-tarjeta, .rd-seccion):not(.rd-vacio) { margin-top: 16px; }
 }
 
-/* ---- Muy baja: Duo cerrado (382×580) y Duo en horizontal con Safari (951×537) ----
-   Lo que queda por ganar para que «Comenzar entrenamiento» respire sobre las
-   pestañas sale de la cabecera: la misma marca, con menos aire. */
-@media (max-width: 389px) and (max-height: 700px),
-       (min-width: 800px) and (max-width: 959px) and (min-height: 500px) and (max-height: 600px) {
+/* ---- Estrecha y baja (Duo cerrado, iPhone SE y mini en Safari) ----
+   Hoy: lo que faltaba para que «Comenzar entrenamiento» respire sobre las
+   pestañas sale de la cabecera (la misma marca, con menos aire) y de las cifras.
+   Entrenar: en 382 de ancho el plan del ejercicio partía en dos líneas y la
+   barra de arriba sobraba 8 px. El plan queda en una línea (lo completo está
+   en la ficha, tocando la foto) y la barra baja a los 44 px de toque. */
+@media (max-width: 389px) and (max-height: 700px) {
   .sfm-shell--client .sfm-client-header.sfm-rd-cabecera { padding-top: 14px; padding-bottom: 12px; }
   .sfm-shell--client .sfm-rd-cabecera > div:first-child { gap: 2px; }
   .sfm-shell--client .sfm-rd-cabecera h1 { font-size: 32px; line-height: 34px; }
   .sfm-rd .rd-cifras > div { padding: 8px 10px; }
   .sfm-rd .rd-cifras strong { font-size: 24px; line-height: 24px; }
   .sfm-rd .rd-sesion-cuerpo > .rd-principal { min-height: 48px; }
-}
-
-/* ---- Estrecha y baja (Duo cerrado, iPhone SE y mini en Safari): Entrenar ----
-   En 382 de ancho el plan del ejercicio partía en dos líneas y la barra de
-   arriba sobraba 8 px. El plan queda en una línea (lo completo está en la
-   ficha, tocando la foto) y la barra baja a los 44 px de toque. */
-@media (max-width: 389px) and (max-height: 700px) {
   .sfm-rd-shell .sfm-main--client .entreno__barra { min-height: 52px; padding-top: 2px; padding-bottom: 6px; }
   .sfm-rd-shell .sfm-main--client .entreno__barra :is(.entreno__salir, .entreno__mas) { min-height: 44px; height: 44px; }
   .sfm-rd-shell .sfm-main--client .entreno__plan { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -31,7 +31,7 @@ function bloquesDePrimerNivel(css: string): string[] {
 }
 
 const CONSULTAS = bloquesDePrimerNivel(SECCION)
-const [ANCHA, BAJA, APAISADA, MUY_BAJA, ESTRECHA] = CONSULTAS
+const [ANCHA, BAJA, APAISADA, ESTRECHA] = CONSULTAS
 
 /** Las partes de una lista de consultas: `@media A, B` aplica si aplica A o B. */
 const partes = (consulta: string) => consulta.replace(/^@media /, '').split(',').map((p) => p.trim())
@@ -47,7 +47,7 @@ function aplica(consulta: string, ancho: number, alto: number): boolean {
 }
 
 const queAplica = (ancho: number, alto: number) => {
-  const nombres = ['ancha', 'baja', 'apaisada', 'muy baja', 'estrecha'] as const
+  const nombres = ['ancha', 'baja', 'apaisada', 'estrecha'] as const
   return nombres.filter((_, i) => aplica(CONSULTAS[i], ancho, alto))
 }
 
@@ -55,8 +55,8 @@ const queAplica = (ancho: number, alto: number) => {
 const ANCHOS_NORMALES = [390, 393, 402, 414, 428, 430, 440]
 
 describe('iPhone Duo', () => {
-  test('la sección son cinco consultas de tamaño: nada se aplica siempre', () => {
-    expect(CONSULTAS).toHaveLength(5)
+  test('la sección son cuatro consultas de tamaño: nada se aplica siempre', () => {
+    expect(CONSULTAS).toHaveLength(4)
     for (const consulta of CONSULTAS) {
       expect(consulta).toMatch(/^@media \(/)
       for (const parte of partes(consulta)) {
@@ -89,29 +89,49 @@ describe('iPhone Duo', () => {
 
   test('cada postura del Duo, con lo que mide el simulador, recibe su distribución', () => {
     // Cerrado: Safari y la hora ocupan una columna de 84 pt; quedan 382 de ancho.
-    expect(queAplica(382, 580)).toEqual(['baja', 'muy baja', 'estrecha'])
-    expect(queAplica(382, 640)).toEqual(['baja', 'muy baja', 'estrecha'])
+    expect(queAplica(382, 580)).toEqual(['baja', 'estrecha'])
+    expect(queAplica(382, 640)).toEqual(['baja', 'estrecha'])
     // Abierto en vertical: columna de contenido.
     expect(queAplica(669, 951)).toEqual(['ancha'])
     expect(queAplica(669, 871)).toEqual(['ancha'])
-    // Abierto en horizontal: dos columnas; con Safari (537 de alto), además más bajo.
+    // Abierto en horizontal: dos columnas y las pestañas en una columna a la izquierda,
+    // también en Safari (537 de alto): la columna deja libre el alto de la barra.
     expect(queAplica(951, 669)).toEqual(['ancha', 'baja', 'apaisada'])
     expect(queAplica(867, 669)).toEqual(['ancha', 'baja', 'apaisada'])
-    expect(queAplica(951, 537)).toEqual(['ancha', 'baja', 'apaisada', 'muy baja'])
+    expect(queAplica(951, 537)).toEqual(['ancha', 'baja', 'apaisada'])
   })
 
   test('el iPhone SE y el mini reciben el diseño compacto sólo cuando son bajos', () => {
-    expect(queAplica(375, 667)).toEqual(['baja', 'muy baja', 'estrecha'])
-    expect(queAplica(375, 548)).toEqual(['baja', 'muy baja', 'estrecha'])
+    expect(queAplica(375, 667)).toEqual(['baja', 'estrecha'])
+    expect(queAplica(375, 548)).toEqual(['baja', 'estrecha'])
     expect(queAplica(375, 812)).toEqual([])
   })
 
   test('el compacto de Hoy y de Entrenar es el mismo bloque para el Duo cerrado y el abierto', () => {
     expect(BAJA).toContain('(max-width: 389px) and (max-height: 700px)')
     expect(ESTRECHA).toBe('@media (max-width: 389px) and (max-height: 700px)')
-    expect(MUY_BAJA).toContain('(max-height: 600px)')
     expect(APAISADA).toContain('(min-width: 800px)')
     expect(ANCHA).toContain('(min-width: 441px)')
+  })
+
+  test('las pestañas pasan a una columna a la izquierda sólo con el Duo abierto en horizontal', () => {
+    // El cuerpo del bloque apaisado: de su cabecera a la del bloque estrecho, que va después.
+    const cuerpo = SECCION.slice(SECCION.indexOf(APAISADA), SECCION.indexOf(`${ESTRECHA} {`))
+    expect(cuerpo).toMatch(/\.sfm-tabbar\s*\{[^}]*flex-direction:\s*column/)
+    expect(cuerpo).toContain('env(safe-area-inset-left')
+    expect(cuerpo).toContain('env(safe-area-inset-bottom')
+    // Abierto en horizontal, en Safari e instalado: columna.
+    for (const [ancho, alto] of [[951, 537], [951, 669], [867, 669]] as const) {
+      expect(aplica(APAISADA, ancho, alto), `${ancho}×${alto}`).toBe(true)
+    }
+    // Abajo: el Duo cerrado, el Duo abierto en vertical, el iPhone normal y el iPad en vertical.
+    for (const [ancho, alto] of [[382, 580], [382, 640], [669, 951], [669, 871], [390, 844], [375, 667], [768, 1024]] as const) {
+      expect(aplica(APAISADA, ancho, alto), `${ancho}×${alto}`).toBe(false)
+    }
+  })
+
+  test('el iPad en vertical sólo recibe la columna de contenido', () => {
+    expect(queAplica(768, 1024)).toEqual(['ancha'])
   })
 
   test('las cuentas de alto descuentan las zonas seguras', () => {
