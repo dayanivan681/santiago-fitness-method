@@ -6,8 +6,8 @@ import { NOMBRE_MUSCULO } from "../dominio/etiquetas";
 import { GRUPO_DE_MUSCULO } from "./musculos";
 
 /** Contenedor de toda pantalla del rediseño: sólo aquí aplica `rediseno.css`. */
-export function PantallaRd({ children, etiqueta }: { children: ReactNode; etiqueta?: string }) {
-  return <div className="sfm-rd" data-rediseno="" aria-label={etiqueta}>{children}</div>;
+export function PantallaRd({ children, etiqueta, clase }: { children: ReactNode; etiqueta?: string; clase?: string }) {
+  return <div className={clase ? `sfm-rd ${clase}` : "sfm-rd"} data-rediseno="" aria-label={etiqueta}>{children}</div>;
 }
 
 export function Anillo({

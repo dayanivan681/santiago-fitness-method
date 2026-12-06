@@ -728,3 +728,128 @@
 @media (prefers-reduced-motion: reduce) {
   .sfm-shell.sfm-rd-shell .boton-trabajando::after { animation: rd-latir 1.2s ease-in-out infinite; }
 }
+
+/* ==========  iPhone Duo y pantallas más anchas que un iPhone  ==========
+   Todo esto vive entre 441 y 959 px de ancho y con al menos 500 px de alto:
+     · ningún iPhone en vertical pasa de 440 pt de ancho, y ninguno en
+       horizontal llega a 500 pt de alto: en 390×844, y en cualquier iPhone
+       normal en cualquier postura, no cambia ni un píxel;
+     · desde 960 px manda el diseño de portátil del coach, que no se toca.
+   Es sólo CSS, así que al plegar, desplegar o girar se recoloca solo, sin
+   recargar y sin tocar la serie que se está registrando.
+     · Duo cerrado (exterior): 466×678 → «ancha y baja».
+     · Duo abierto en vertical: 669×951 → «ancha»: columna de contenido.
+     · Duo abierto en horizontal: 951×669 → «apaisada»: dos columnas.
+   Las zonas seguras (barra de estado, indicador de inicio y esquinas
+   redondeadas del Duo, radio 55–59 pt) entran en las cuentas con env(). */
+
+/* ---- Ancha: el contenido no se estira; una columna centrada ---- */
+@media (min-width: 441px) and (max-width: 959px) and (min-height: 500px) {
+  .sfm-shell.sfm-rd-shell {
+    --rd-columna: 508px;          /* ancho útil del contenido del cliente */
+    --rd-columna-coach: 600px;    /* y del coach */
+  }
+  /* Cliente: la cabecera sigue a sangre (textura), con el texto alineado a la columna. */
+  .sfm-shell--client.sfm-rd-shell .sfm-main--client {
+    width: 100%; max-width: calc(var(--rd-columna) + 32px); margin-inline: auto;
+  }
+  .sfm-shell--client .sfm-client-header.sfm-rd-cabecera {
+    padding-inline: max(16px, calc((100% - var(--rd-columna)) / 2));
+  }
+  /* Coach: misma idea con su columna. */
+  .sfm-shell--coach.sfm-rd-shell .sfm-main {
+    width: 100%; max-width: calc(var(--rd-columna-coach) + 32px); margin-inline: auto;
+  }
+  /* El GIF de Hoy conserva su 3:2 salvo que no quepa: entonces se recorta por
+     abajo para que «Comenzar entrenamiento» quede por encima de las pestañas.
+     530 px = cabecera, días, textos, cifras, botón y pestañas. */
+  .sfm-rd .rd-sesion-media {
+    max-height: max(160px, calc(100dvh - 530px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
+}
+
+/* ---- Ancha y baja (Duo cerrado; también en horizontal) ---- */
+@media (min-width: 441px) and (max-width: 959px) and (min-height: 500px) and (max-height: 760px) {
+  /* Hoy del cliente: el GIF al lado del título; cifras y botón debajo. */
+  .sfm-rd .rd-sesion {
+    display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    grid-template-areas: "media titulo" "cifras cifras" "boton boton";
+  }
+  .sfm-rd .rd-sesion-cuerpo { display: contents; }
+  .sfm-rd .rd-sesion-media { grid-area: media; height: auto; max-height: none; align-self: start; }
+  .sfm-rd .rd-sesion-cuerpo > div:first-child { grid-area: titulo; align-self: center; padding: 12px 16px; }
+  .sfm-rd .rd-sesion-cuerpo > .aviso { grid-column: 1 / -1; margin: 0 16px 16px; }
+  .sfm-rd .rd-sesion-cuerpo > .rd-cifras { grid-area: cifras; margin: 16px 16px 0; }
+  .sfm-rd .rd-sesion-cuerpo > .rd-principal { grid-area: boton; width: auto; margin: 16px; }
+
+  /* Entrenar: lo mismo, más apretado, para que «Completar serie» se vea sin bajar. */
+  .sfm-rd-shell .sfm-main--client .entreno__identidad { grid-template-columns: 96px minmax(0, 1fr); margin-top: 8px; row-gap: 4px; }
+  .sfm-rd-shell .sfm-main--client .entreno__identidad > .sfm-workout-image { width: 96px; height: 64px; }
+  /* Controles a 44 px, la medida mínima de toque de Apple, en vez de 48–52.
+     «Más opciones» conserva su zona de 44 px y solo deja de empujar la fila. */
+  .sfm-rd-shell .sfm-main--client .serie .serie__cabecera { min-height: 32px; }
+  .sfm-rd-shell .sfm-main--client .serie .serie__opciones:not([open]) > summary { margin-block: -6px; }
+  .sfm-rd-shell .sfm-main--client .serie .paso__boton,
+  .sfm-rd-shell .sfm-main--client .serie .campo .valor { min-height: 44px; height: 44px; }
+  .sfm-rd-shell .sfm-main--client .serie .sfm-rir-segments button { min-height: 44px; height: 44px; padding-block: 6px; }
+  .sfm-rd-shell .sfm-main--client .serie .boton-guardar:not(.boton-guardar--secundario) { min-height: 48px; }
+  .sfm-rd-shell .sfm-main--client .entreno__nombre { font-size: 26px; line-height: 28px; }
+  .sfm-main--client .entreno__ejercicio { gap: 6px; }
+  .sfm-rd-shell .sfm-main--client .entreno__series { margin-top: 6px; }
+  .sfm-rd-shell .sfm-main--client .serie:not(.serie--hecha):not(.serie--pendiente) { padding: 12px; }
+  .sfm-main--client .serie .serie__cabecera { margin-bottom: 2px; }
+  .sfm-main--client .serie .serie__campos { row-gap: 8px; }
+  .sfm-main--client .serie .campo--rir { padding-top: 8px; }
+  .sfm-main--client .serie .sfm-rir-segments { margin-top: 4px; }
+  .sfm-main--client .serie .serie__pie { margin-top: 8px; gap: 6px; }
+}
+
+/* ---- Apaisada (Duo abierto en horizontal): dos columnas ---- */
+@media (min-width: 800px) and (max-width: 959px) and (min-height: 500px) and (max-height: 760px) {
+  .sfm-shell.sfm-rd-shell { --rd-columna: 880px; --rd-columna-coach: 760px; }
+  .sfm-shell--client.sfm-rd-shell { --sfm-width: 1080px; }
+  .sfm-shell--client.sfm-rd-shell .sfm-main--client {
+    padding-left: max(16px, calc(env(safe-area-inset-left) + 8px));
+    padding-right: max(16px, calc(env(safe-area-inset-right) + 8px));
+  }
+
+  /* Hoy del cliente: el GIF junto a la sesión; «Tu semana» y los pasos, lado a lado. */
+  .sfm-today.sfm-rd {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start;
+  }
+  .sfm-today.sfm-rd > * { grid-column: 1 / -1; }
+  .sfm-today.sfm-rd > .rd-semana { grid-column: 1; }
+  .sfm-today.sfm-rd > :is(.rd-aviso, .rd-seccion) { grid-column: 2; }
+  .sfm-today.sfm-rd > .rd-seccion { margin-top: 16px; }
+  .sfm-rd .rd-sesion {
+    grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+    grid-template-areas: "media titulo" "media cifras" "media boton";
+    grid-template-rows: auto auto 1fr;
+  }
+  .sfm-rd .rd-sesion-media { grid-row: 1 / -1; }
+  .sfm-rd .rd-sesion-cuerpo > div:first-child { align-self: start; padding: 16px 16px 0; }
+  .sfm-rd .rd-sesion-cuerpo > .rd-principal { align-self: start; }
+
+  /* Entrenar: el ejercicio, su GIF y la última vez a la izquierda; la serie a la derecha. */
+  .sfm-main--client .entreno__ejercicio {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px;
+    /* Las filas de la izquierda van a su alto; lo que sobre de la columna de
+       las series cae en la última fila, no entre los textos. */
+    grid-template-rows: repeat(6, auto) 1fr; align-items: start;
+  }
+  .sfm-main--client .entreno__ejercicio > * { grid-column: 1; }
+  .sfm-main--client .entreno__ejercicio > .entreno__series { grid-column: 2; grid-row: 1 / -1; margin-top: 8px; }
+  .sfm-rd-shell .sfm-main--client .entreno__identidad { grid-template-columns: minmax(0, 1fr); }
+  .sfm-rd-shell .sfm-main--client .entreno__identidad > * { grid-column: 1; }
+  .sfm-rd-shell .sfm-main--client .entreno__identidad > .sfm-workout-image {
+    grid-row: auto; width: 100%; height: auto; aspect-ratio: 3 / 2;
+    max-height: calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  /* Hoy del coach: las tarjetas en rejilla de dos. */
+  .sfm-rd.rd-hoy-coach {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; align-items: start; grid-auto-flow: row dense;
+  }
+  .sfm-rd.rd-hoy-coach > :is(.rd-cabecera, .rd-tarjeta-enlace, .rd-vacio) { grid-column: 1 / -1; }
+  .sfm-rd.rd-hoy-coach > :is(.rd-tarjeta, .rd-seccion):not(.rd-vacio) { margin-top: 16px; }
+}

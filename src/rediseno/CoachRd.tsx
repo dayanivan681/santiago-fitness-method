@@ -120,7 +120,7 @@ export function HoyCoachRd({ clientes, borradores, base, listo, servicio }: Prop
   const hoy = (new Date().getDay() + 6) % 7;
 
   return (
-    <PantallaRd>
+    <PantallaRd clase="rd-hoy-coach">
       <header className="rd-cabecera rd-cabecera--textura">
         <div>
           <span className="rd-kicker">Santiago FM · Coach</span>
