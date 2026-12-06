@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** complete
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-06T15:38:37.550Z
+- **Última sincronización:** 2026-12-06T15:40:04.595Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-06T15:40:04.596Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Duo abierto en horizontal (PR #25, d0d15d4, solo staging): desde 800 de ancho y hasta 760 de alto las pestañas pasan a una columna de 84 px a la izquierda (cliente y coach), indicador rojo en el borde del contenido, env(safe-area-inset-left/top/bottom). Progreso de la sesión y descanso centrados en el contenido. Abajo siguen en 382, 669×951, 390×844 y 768×1024. Se quita la compactación bajo 600 del horizontal. Solo CSS y duo.test.ts. Sin nota de novedades.
+- **Verificación:** npm test (1218); npm run lint; npm run build (tsc -b); QA local con datos aislados en 390x844, 375x667, 382x580, 382x640, 951x537, 867x669, 669x951 y 768x1024; Cloudflare Pages success
+- **Siguiente:** Orquestador: probar el horizontal en el simulador QA Duo; después, el workflow de GitHub Actions en su propia rama
+
 
 ### 2026-12-06T15:38:37.551Z | claude-code | CLAIM
 - **Estado:** active
