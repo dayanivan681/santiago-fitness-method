@@ -345,7 +345,9 @@ export function Onboarding({
       <ErrorVisible error={error} />
       <footer className="sfm-form-footer" data-tour="alta-publicar">
         <button
-          data-tour="alta-continuar" className="sfm-primary"
+          data-tour="alta-continuar"
+          className={ocupado ? "sfm-primary boton-trabajando" : "sfm-primary"}
+          aria-busy={ocupado}
           disabled={ocupado || (a.paso === 3 && !a.plan.revisado)}
           onClick={() => void (a.paso < 3 ? siguiente() : crear())}
         >

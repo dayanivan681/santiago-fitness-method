@@ -709,3 +709,22 @@
   .sfm-shell.sfm-rd-shell .sfm-tabbar a:active { opacity: 0.6; }
   .sfm-shell.sfm-rd-shell :is(button, a.rd-principal, a.rd-secundario, a.rd-contorno, a.rd-boton-icono, a.sfm-primary, a.sfm-secondary):not(:disabled):active { opacity: 0.6; }
 }
+
+/* Botón que espera al servidor: dice lo que hace («Publicando…») y gira un
+   indicador. Sigue legible: no se apaga como un botón deshabilitado. */
+.sfm-shell.sfm-rd-shell .boton-trabajando,
+.sfm-shell.sfm-rd-shell .boton-trabajando:disabled {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  opacity: 1; cursor: progress;
+}
+.sfm-shell.sfm-rd-shell .boton-trabajando svg { display: none; }
+.sfm-shell.sfm-rd-shell .boton-trabajando::after {
+  content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: rd-girar 700ms linear infinite;
+}
+@keyframes rd-girar { to { rotate: 360deg; } }
+@keyframes rd-latir { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .sfm-shell.sfm-rd-shell .boton-trabajando::after { animation: rd-latir 1.2s ease-in-out infinite; }
+}

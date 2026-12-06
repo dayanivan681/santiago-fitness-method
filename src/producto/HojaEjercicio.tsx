@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   EQUIPOS,
   EXPLICACION_MAX,
@@ -189,6 +189,9 @@ function Formulario({
   const [vistaAnimacion, setVistaAnimacion] = useState("");
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
+  /** Lo que hace ahora el botón: guardar, subir la foto o el GIF. */
+  const [paso, setPaso] = useState("Guardando…");
+  const enCurso = useRef(false);
   // Si el ejercicio ya se creó y sólo falló la foto, un reintento no lo duplica.
   const [creado, setCreado] = useState<EjercicioCoach | null>(null);
   const existente = editando ?? creado ?? undefined;
@@ -295,7 +298,10 @@ function Formulario({
     });
     if (!datos.success) return setError(datos.error.issues.map((i) => i.message).join(" "));
     if (!servicio) return setError("La biblioteca no está disponible aquí.");
+    if (enCurso.current) return;
+    enCurso.current = true;
     setGuardando(true);
+    setPaso("Guardando…");
     let yaGuardado = false;
     try {
       let actual = existente;
@@ -307,17 +313,23 @@ function Formulario({
       }
       yaGuardado = true;
       if (!editando) setCreado(actual);
-      if (foto) actual = await servicio.subirFoto(actual.id, foto);
+      if (foto) {
+        setPaso("Subiendo foto…");
+        actual = await servicio.subirFoto(actual.id, foto);
+      }
+      if (animacion) setPaso(animacion.type === "video/mp4" ? "Subiendo vídeo…" : "Subiendo GIF…");
       // La animación va después de su imagen fija; una foto nueva sin animación reemplaza a la anterior.
       if (animacion) await servicio.subirAnimacion(actual.id, animacion);
       else if (foto && actual.tieneAnimacion) await servicio.quitarAnimacion(actual.id);
-      await recargar();
+      // La lista se refresca detrás: el ejercicio ya está guardado.
+      void recargar().catch(() => {});
       terminar();
     } catch (e) {
       const aviso = yaGuardado && !editando ? " El ejercicio ya está guardado; vuelve a intentar para subir la foto o la animación." : "";
       setError((e as Error).message + aviso);
       if (yaGuardado) await recargar();
     } finally {
+      enCurso.current = false;
       setGuardando(false);
     }
   }
@@ -463,8 +475,8 @@ function Formulario({
           }}
         />
       )}
-      <button className="sfm-primary" type="submit" disabled={guardando}>
-        {guardando ? "Guardando…" : editando ? "Guardar cambios" : "Añadir a mi biblioteca"}
+      <button className={guardando ? "sfm-primary boton-trabajando" : "sfm-primary"} type="submit" disabled={guardando} aria-busy={guardando}>
+        {guardando ? paso : editando ? "Guardar cambios" : "Añadir a mi biblioteca"}
       </button>
       {volver ? (
         <button className="sfm-secondary" type="button" onClick={volver}>Volver</button>

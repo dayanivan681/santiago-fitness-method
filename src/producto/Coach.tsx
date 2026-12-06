@@ -230,7 +230,20 @@ function FichaCliente({
 }) {
   const { clienteId } = useParams();
   const { ejercicios } = useBiblioteca();
-  const c = clientes.find((c) => c.perfil.id === clienteId);
+  const delServidor = clientes.find((c) => c.perfil.id === clienteId);
+  // Lo recién guardado se ve al momento, sin esperar a la recarga de la lista;
+  // en cuanto llega la lista nueva, manda el servidor.
+  const [recien, setRecien] = useState<{ plan?: Plan; perfil?: Perfil }>({});
+  const [listaVista, setListaVista] = useState(delServidor);
+  if (listaVista !== delServidor) {
+    setListaVista(delServidor);
+    setRecien({});
+  }
+  const c = delServidor && {
+    ...delServidor,
+    ...(recien.plan ? { plan: recien.plan } : {}),
+    ...(recien.perfil ? { perfil: recien.perfil } : {}),
+  };
   const [seccion, setSeccion] = useState(() => {
     const pedida = new URLSearchParams(location.search).get("seccion");
     return pedida === "actividad" || pedida === "suscripcion" ? pedida : "programa";
@@ -246,6 +259,10 @@ function FichaCliente({
   );
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  /** Qué guarda ahora mismo: el botón lo dice al momento. */
+  const [guardando, setGuardando] = useState<"publicar" | "borrador" | "perfil" | null>(null);
+  // El estado tarda un render en deshabilitar: el ref frena un doble toque.
+  const enCurso = useRef(false);
   const navegar = useNavigate();
   useEffect(() => {
     if (!clienteId) return;
@@ -288,9 +305,16 @@ function FichaCliente({
       ? guardado
       : undefined;
   const docPerfil = ultimos(cambios, "perfil").find((v) => v.id === clienteId);
+  /** Recargas tras guardar: en segundo plano, y el refresco periódico reintenta. */
+  function recargarDespues() {
+    void servicio.cambios(clienteId).then(setCambios).catch(() => {});
+    void actualizar().catch(() => {});
+  }
   async function guardar(publicar: boolean) {
-    if (!plan) return;
+    if (!plan || enCurso.current) return;
+    enCurso.current = true;
     setOcupado(true);
+    setGuardando(publicar ? "publicar" : "borrador");
     setError("");
     try {
       const valor = publicar
@@ -310,20 +334,42 @@ function FichaCliente({
         publicar ? cliente.revision : (guardado?.revision ?? 0),
         valor,
       );
+      if (publicar) setRecien((r) => ({ ...r, plan: valor as Plan }));
       setPlan(null);
       setMensaje(
         publicar
           ? "Programa publicado. El cliente lo recibirá automáticamente."
           : "Borrador guardado. El programa actual no ha cambiado.",
       );
-      setCambios(await servicio.cambios(clienteId));
-      await actualizar();
-
+      recargarDespues();
     } catch (e) {
       setError((e as Error).message);
     } finally {
+      enCurso.current = false;
       setOcupado(false);
+      setGuardando(null);
     }
+  }
+  function guardarPerfil(datos: Perfil) {
+    if (enCurso.current) return;
+    enCurso.current = true;
+    setOcupado(true);
+    setGuardando("perfil");
+    setError("");
+    void servicio
+      .guardar(cliente.perfil.id, "perfil", cliente.perfil.id, docPerfil?.revision ?? 0, datos)
+      .then(() => {
+        setRecien((r) => ({ ...r, perfil: datos }));
+        setPerfil(null);
+        setMensaje("Perfil guardado.");
+        recargarDespues();
+      })
+      .catch((e: Error) => setError(e.message))
+      .finally(() => {
+        enCurso.current = false;
+        setOcupado(false);
+        setGuardando(null);
+      });
   }
   async function invitar() {
     setOcupado(true);
@@ -410,7 +456,8 @@ function FichaCliente({
                 <EditorPlan plan={plan} perfil={c.perfil} onChange={setPlan} />
                 <div className="sfm-form-footer">
                   <button
-                    className="sfm-primary"
+                    className={guardando === "publicar" ? "sfm-primary boton-trabajando" : "sfm-primary"}
+                    aria-busy={guardando === "publicar"}
                     disabled={
                       ocupado ||
                       !ValidarPlan.safeParse({
@@ -421,14 +468,15 @@ function FichaCliente({
                     }
                     data-tour="publicar-plan" onClick={() => void guardar(true)}
                   >
-                    Revisado · Publicar programa
+                    {guardando === "publicar" ? "Publicando…" : "Revisado · Publicar programa"}
                   </button>
                   <button
-                    className="sfm-secondary"
+                    className={guardando === "borrador" ? "sfm-secondary boton-trabajando" : "sfm-secondary"}
+                    aria-busy={guardando === "borrador"}
                     disabled={ocupado}
                     data-tour="guardar-plan" onClick={() => void guardar(false)}
                   >
-                    Guardar borrador
+                    {guardando === "borrador" ? "Guardando…" : "Guardar borrador"}
                   </button>
                 </div>
               </>
@@ -643,28 +691,13 @@ function FichaCliente({
                   ))}
                 </details>
                 <button
-                  data-tour="guardar-perfil" className="sfm-primary"
+                  data-tour="guardar-perfil"
+                  className={guardando === "perfil" ? "sfm-primary boton-trabajando" : "sfm-primary"}
+                  aria-busy={guardando === "perfil"}
                   disabled={ocupado}
-                  onClick={() => {
-                    setOcupado(true);
-                    void servicio
-                      .guardar(
-                        c.perfil.id,
-                        "perfil",
-                        c.perfil.id,
-                        docPerfil?.revision ?? 0,
-                        perfil,
-                      )
-                      .then(() => {
-                        setPerfil(null);
-
-                        return actualizar();
-                      })
-                      .catch((e) => setError(e.message))
-                      .finally(() => setOcupado(false));
-                  }}
+                  onClick={() => guardarPerfil(perfil)}
                 >
-                  Guardar perfil
+                  {guardando === "perfil" ? "Guardando…" : "Guardar perfil"}
                 </button>
               </>
             ) : (
