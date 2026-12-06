@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** complete
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-06T02:39:47.018Z
+- **Última sincronización:** 2026-12-06T02:41:29.295Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-06T02:41:29.296Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Toque de app nativa (PR #25, 51191fb, solo staging): regla :active común coach/cliente (filas resaltan, botones scale 0,96 con muelle, texto opacidad, salto de icono en pestañas; reduced-motion solo opacidad); touchstart pasivo para :active en iOS; vibración en completar serie, guardar/publicar y fin del descanso (iOS 18: experimento del interruptor).
+- **Verificación:** npm test (1204); npm run lint; npm run build; Cloudflare Pages success
+- **Siguiente:** Dueño: probar toque y vibración en su iPhone en staging; decidir si los guardados del coach responden antes de la red
+
 
 ### 2026-12-06T02:39:47.019Z | claude-code | CLAIM
 - **Estado:** active
