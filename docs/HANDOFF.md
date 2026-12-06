@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** blocked
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-06T15:53:12.760Z
+- **Última sincronización:** 2026-12-06T15:55:49.002Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-06T15:55:49.002Z | claude-code | PUBLISH
+- **Estado:** blocked
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Revisión en GitHub Actions lista en local (rama claude/ci-github-actions, commit a1563b4, sin push): .github/workflows/revision.yml corre npm ci, npm test, npm run lint y npm run build con Node 24 en cada push y PR, sin secretos ni despliegue. Bloqueo: GitHub rechaza el push porque el token de gh no tiene el permiso workflow (tiene repo, gist, read:org). El dueño debe ejecutar: gh auth refresh -h github.com -s workflow.
+- **Verificación:** Simulación limpia (env vacío, CI=true, TZ=UTC, sin .dev.vars): npm ci; npm test (134 archivos, 1163 pruebas); npm run lint; npm run build; QA local con datos aislados en los 8 tamaños
+- **Siguiente:** Dueño: dar el permiso workflow al token de gh; después Claude Code hace push, abre la PR sin fusionar y comprueba la primera ejecución
+
 
 ### 2026-12-06T15:53:12.761Z | claude-code | CLAIM
 - **Estado:** active
