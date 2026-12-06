@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** complete
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-06T15:05:27.868Z
+- **Última sincronización:** 2026-12-06T15:07:02.615Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-06T15:07:02.616Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Duo con tamaños reales (PR #25, 51f6fae, solo staging): el Duo cerrado da 382 de ancho, así que se reconoce por estrecho y bajo (hasta 389×700): Hoy con GIF pequeño junto al título y Entrenar compacto; también iPhone SE y mini en Safari. Bajo 600 de alto (cerrado y horizontal en Safari) la cabecera del cliente y las cifras de Hoy bajan. Sin cambios en iPhones de 390 o más (tampoco en Safari) ni en 951×669, 867×669 o 669×951. Sin nota de novedades.
+- **Verificación:** npm test (1216); npm run lint; npm run build (tsc -b); Cloudflare Pages success
+- **Siguiente:** Orquestador: repetir en el simulador QA Duo las cinco combinaciones
+
 
 ### 2026-12-06T15:05:27.869Z | claude-code | CLAIM
 - **Estado:** active
