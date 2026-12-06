@@ -29,6 +29,17 @@ import { EtiquetaMusculo } from '../../rediseno/ui'
 import { GRUPO_DE_MUSCULO } from '../../rediseno/musculos'
 
 const SIN_FOTO = '/ejercicios/sin-foto.svg'
+/** Alto aproximado de una fila (px), para reservar el hueco de los grupos sin pintar. */
+const ALTO_FILA = 88
+
+/**
+ * Las fotos de la app (850×567) tienen copia pequeña en `miniaturas/` para la
+ * lista, que las pinta a 56 px: decodificar la grande en cada scroll pesa.
+ */
+function miniaturaDe(foto: string): string {
+  const m = /^\/ejercicios\/([^/]+\.jpg)$/.exec(foto)
+  return m ? `/ejercicios/miniaturas/${m[1]}` : ''
+}
 
 /**
  * Miniatura, siempre con carga diferida: la foto fija si la hay (ligera y sin
@@ -36,8 +47,10 @@ const SIN_FOTO = '/ejercicios/sin-foto.svg'
  * carga, un marcador con el tono de su músculo en vez de un hueco gris.
  */
 function Miniatura({ ejercicio }: { readonly ejercicio: Ejercicio }) {
+  const foto = ejercicio.imagen && ejercicio.imagen !== SIN_FOTO ? ejercicio.imagen : ''
   const fuentes = [
-    ejercicio.imagen && ejercicio.imagen !== SIN_FOTO ? ejercicio.imagen : '',
+    miniaturaDe(foto),
+    foto,
     ejercicio.animacion && ejercicio.formatoAnimacion !== 'mp4' ? ejercicio.animacion : '',
   ].filter(Boolean)
   const [falla, setFalla] = useState(0)
@@ -188,7 +201,11 @@ export function ListaBiblioteca({
               <span className="rd-musculo__punto" aria-hidden="true" />
               {NOMBRE_MUSCULO[m]} · {suyos.length}
             </h2>
-            <div className="grupo grupo--pleno">{suyos.map(fila)}</div>
+            {/* Fuera de pantalla no se pinta (`content-visibility`); la altura
+                estimada mantiene la barra de scroll y las cabeceras fijas. */}
+            <div className="grupo grupo--pleno grupo--diferido" style={{ containIntrinsicSize: `auto ${suyos.length * ALTO_FILA}px` }}>
+              {suyos.map(fila)}
+            </div>
           </section>
         ))
       ) : (

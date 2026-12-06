@@ -2673,6 +2673,12 @@ a.fila:active {
   font-size: 14px;
   color: var(--texto-60);
 }
+/* Los grupos de la Biblioteca fuera de pantalla no se pintan ni se maquetan
+   (son cientos de filas); el alto estimado va en línea, según sus filas. La
+   cabecera fija queda fuera de la contención, así que sigue pegándose. */
+.grupo--diferido {
+  content-visibility: auto;
+}
 /* `section > h2.…`: gana a `.sfm-main h2`, que en los dos paneles lo subía a 21 px. */
 section > h2.biblioteca__grupo {
   /* Fijo bajo el buscador mientras se recorre su grupo; opaco y a sangre como
@@ -3337,6 +3343,15 @@ html[data-transicion='lateral']::view-transition-new(root) {
   opacity: 0;
   pointer-events: none;
   transition: opacity 120ms ease, background-color 120ms ease;
+}
+.volver-borde-zona {
+  /* Franja del borde izquierdo donde empieza el gesto de volver (el ancho, en
+     línea). Bajo el indicador; los toques cortos se reenvían a lo de debajo. */
+  position: fixed;
+  z-index: 59;
+  top: 0;
+  bottom: 0;
+  left: 0;
 }
 .volver-borde::after {
   content: '';

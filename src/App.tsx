@@ -34,7 +34,7 @@ import { aEjercicioDominio } from "./nube/biblioteca";
 import { instalarRepositorio } from "./aplicacion/repositorio";
 import { BIBLIOTECA_INICIAL } from "./datos/semilla/biblioteca";
 import { detectarLegado } from "./nube/legado";
-import { useRevision } from "./nube/eventos";
+import { siCambia, useRevision } from "./nube/eventos";
 const Coach = lazy(() =>
   import("./producto/Coach").then((m) => ({ default: m.Coach })),
 );
@@ -205,7 +205,8 @@ function CoachReal() {
         const ctx = await new ClienteApi(true).pedir<Contexto>("/contexto");
         if (vivo) {
           estadoCambiar({ bloqueado: false });
-          setContexto(ctx);
+          // Igual que antes: no se vuelve a pintar el panel cada 4 s.
+          setContexto(siCambia<Contexto | null>(ctx));
         }
       } catch (e) {
         if (vivo && e instanceof ErrorAcceso) setContexto(null);

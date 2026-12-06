@@ -223,7 +223,8 @@ describe('etiquetas de músculo y miniaturas', () => {
     await abrir()
     const fila = await screen.findByRole('button', { name: (t) => t.startsWith('Sentadilla con barra') })
     let miniatura = fila.querySelector('img.fila__miniatura')!
-    if (!/animaciones/.test(miniatura.getAttribute('src')!)) {
+    // Si tiene foto, primero va su miniatura y después la foto grande.
+    for (let i = 0; i < 2 && !/animaciones/.test(miniatura.getAttribute('src')!); i++) {
       fireEvent.error(miniatura)
       miniatura = fila.querySelector('img.fila__miniatura')!
     }

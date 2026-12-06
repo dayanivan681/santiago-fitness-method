@@ -429,6 +429,10 @@
 .sfm-rd-shell .sfm-main--client .serie--pendiente .serie__titulo { color: #a5a6a8; }
 .sfm-rd-shell .sfm-main--client .entreno__acciones .enlace { color: #f2f2f0; font-weight: 600; }
 .sfm-rd-shell .sfm-main--client .grupo--pleno { border: 1px solid #ffffff12; border-radius: 16px; background: #141618; }
+/* Barra fija de Entrenar: fondo sólido, sin desenfoque. Desenfocar el GIF que
+   pasa por debajo se recalculaba en cada fotograma del scroll. */
+.sfm-rd-shell .entreno__barra,
+.sfm-rd-shell .sfm-main--client .entreno__barra { background: #0b0c0d; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .sfm-rd-shell .sfm-main--client .progreso-sesion { background: #131417; border: 1px solid #ffffff12; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .sfm-rd-shell .sfm-main--client .progreso-sesion__relleno { background: #f2f2f0; }
 .sfm-rd-shell .sfm-main--client .progreso-sesion__terminar { border: 1px solid #6f7175; border-radius: 12px; background: transparent; color: #f2f2f0; font-weight: 600; }

@@ -8,7 +8,7 @@ import type {
   SerieRegistrada,
   Sesion,
 } from "../dominio/tipos";
-import { useLiveQuery } from "../nube/eventos";
+import { siCambia, useLiveQuery } from "../nube/eventos";
 import { ClienteApi, type ConexionCloud } from "../nube/cloud";
 import { useBiblioteca } from "./contextoBiblioteca";
 import { GraficaProgreso } from "../componentes/GraficaProgreso";
@@ -513,9 +513,11 @@ export function Fotos({
           .then((r) => {
             if (vivo)
               setFotos(
-                r.medios
-                  .filter((f) => f.tipo === tipo)
-                  .sort((a, b) => b.creado_en - a.creado_en),
+                siCambia(
+                  r.medios
+                    .filter((f) => f.tipo === tipo)
+                    .sort((a, b) => b.creado_en - a.creado_en),
+                ),
               );
           })
           .catch((e) => {
