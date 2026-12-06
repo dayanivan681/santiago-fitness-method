@@ -1,0 +1,47 @@
+# Revisión automática: lo mismo que se pide antes de publicar, en cada push
+# (cualquier rama) y en cada PR: npm ci, npm test, npm run lint y npm run build.
+#
+# No usa secretos ni credenciales y no despliega nada: los despliegues siguen
+# en Cloudflare Pages. Sólo lee el repositorio.
+
+name: Revisión
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# Un push nuevo a la misma rama cancela la revisión anterior, que ya no cuenta.
+concurrency:
+  group: revision-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revision:
+    name: Pruebas, lint y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Acciones oficiales fijadas a su commit; el comentario dice la versión.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
