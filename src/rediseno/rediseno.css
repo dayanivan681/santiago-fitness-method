@@ -98,11 +98,13 @@
   color: var(--rd-texto); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; cursor: pointer;
 }
 
-/* Estado (Al día, Va tarde, Sin publicar) */
+/* Cómo va la semana (Semana completa, Faltan 2 · quedan 3 días, Sin publicar) */
 .sfm-rd .rd-estado { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .sfm-rd .rd-estado--verde { color: var(--rd-verde); }
 .sfm-rd .rd-estado--ambar { color: var(--rd-ambar); }
 .sfm-rd .rd-estado--neutro { color: var(--rd-suave); }
+/* En las filas va debajo de «N de F esta semana», del ancho de su texto. */
+.sfm-rd .rd-fila-cuerpo .rd-estado { align-self: flex-start; margin-top: 2px; }
 .sfm-rd .rd-pastilla { padding: 4px 10px; border-radius: 999px; background: #e8b23a1f; }
 .sfm-rd .rd-pastilla--verde { background: #4cc38a1f; color: var(--rd-verde); }
 
@@ -112,7 +114,7 @@
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
 }
 .sfm-rd .rd-resumen {
-  padding: 20px 12px; margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  padding: 20px 12px; margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
 }
 .sfm-rd .rd-resumen > div { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .sfm-rd .rd-cifra-anillo { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 24px; }

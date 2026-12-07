@@ -3,18 +3,28 @@
  *
  * Cinco clientes sintéticos con ocho semanas de historial, para que el dueño
  * vea el uso final antes de desplegar. Todo es puro y determinista para una
- * fecha dada: las fechas se calculan desde el día en que se ejecuta, así la
- * semana en curso siempre tiene actividad y el script se puede repetir.
+ * fecha dada: las fechas se calculan desde el día en que se ejecuta, en el
+ * calendario de Puerto Rico, así la semana en curso siempre tiene actividad y
+ * el script se puede repetir.
  *
  * Lo escribe `scripts/staging-datos-boceto.mjs`, que valida cada documento con
  * los esquemas de `shared/v2/contratos.ts` antes de tocar la base.
  */
 import { PLANTILLAS_BASE } from "../../shared/plantillas-base";
 import { BIBLIOTECA_INICIAL } from "../datos/semilla/biblioteca";
+import { fechaEnPuertoRico, indiceDelDia, lunesDe, sumarDias } from "../../shared/calendario";
 
 export const PREFIJO_BOCETO = "boceto-";
 
-type Ritmo = "alDia" | "tarde" | "sinPublicar";
+/**
+ * Cómo entrena en la semana en curso:
+ * - constante: los días de su plan (lunes, martes, jueves y viernes);
+ * - adelantada: de lunes a jueves seguidos, y completa la semana el jueves;
+ * - irregular: falla alguna semana y esta aún no ha entrenado; a partir del
+ *   viernes le faltan más sesiones que días;
+ * - sinPublicar: su programa no está publicado.
+ */
+type Ritmo = "constante" | "adelantada" | "irregular" | "sinPublicar";
 
 interface Persona {
   readonly id: string;
@@ -35,10 +45,10 @@ interface Persona {
 }
 
 export const PERSONAS: readonly Persona[] = [
-  { id: "boceto-alicia", nombre: "Alicia Rivera", email: "alicia.rivera@example.test", sexo: "femenino", objetivo: "Ganar fuerza en las piernas", ritmo: "alDia", semanas: 8, fuerza: 1, conClave: true, pago: "activa", libreHoy: true },
-  { id: "boceto-lucia", nombre: "Lucía Paredes", email: "lucia.paredes@example.test", sexo: "femenino", objetivo: "Constancia y técnica", ritmo: "alDia", semanas: 8, fuerza: 0.8, conClave: false, pago: "activa", libreHoy: false },
-  { id: "boceto-andres", nombre: "Andrés Molina", email: "andres.molina@example.test", sexo: "masculino", objetivo: "Ganar masa muscular", ritmo: "alDia", semanas: 6, fuerza: 1.25, conClave: false, pago: "activa", libreHoy: false },
-  { id: "boceto-marcos", nombre: "Marcos Vega", email: "marcos.vega@example.test", sexo: "masculino", objetivo: "Volver a entrenar", ritmo: "tarde", semanas: 8, fuerza: 1.1, conClave: false, pago: "gracia", libreHoy: false },
+  { id: "boceto-alicia", nombre: "Alicia Rivera", email: "alicia.rivera@example.test", sexo: "femenino", objetivo: "Ganar fuerza en las piernas", ritmo: "constante", semanas: 8, fuerza: 1, conClave: true, pago: "activa", libreHoy: true },
+  { id: "boceto-lucia", nombre: "Lucía Paredes", email: "lucia.paredes@example.test", sexo: "femenino", objetivo: "Constancia y técnica", ritmo: "adelantada", semanas: 8, fuerza: 0.8, conClave: false, pago: "activa", libreHoy: false },
+  { id: "boceto-andres", nombre: "Andrés Molina", email: "andres.molina@example.test", sexo: "masculino", objetivo: "Ganar masa muscular", ritmo: "constante", semanas: 6, fuerza: 1.25, conClave: false, pago: "activa", libreHoy: false },
+  { id: "boceto-marcos", nombre: "Marcos Vega", email: "marcos.vega@example.test", sexo: "masculino", objetivo: "Volver a entrenar", ritmo: "irregular", semanas: 8, fuerza: 1.1, conClave: false, pago: "gracia", libreHoy: false },
   { id: "boceto-nora", nombre: "Nora Díaz", email: "nora.diaz@example.test", sexo: "femenino", objetivo: "Empezar con buena base", ritmo: "sinPublicar", semanas: 0, fuerza: 0.7, conClave: false, pago: "sinSuscripcion", libreHoy: false },
 ];
 
@@ -67,26 +77,6 @@ const CARGA_INICIAL: Readonly<Record<string, number>> = {
 
 /** Lunes (0), martes (1), jueves (3) y viernes (4): Upper A, Lower A, Upper B, Lower B. */
 const DIAS_DE_ENTRENO = [0, 1, 3, 4] as const;
-
-export function isoDe(fecha: Date): string {
-  return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(fecha.getDate()).padStart(2, "0")}`;
-}
-
-function sumarDias(fecha: Date, dias: number): Date {
-  const d = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), 12);
-  d.setDate(d.getDate() + dias);
-  return d;
-}
-
-function lunesDe(fecha: Date): Date {
-  return sumarDias(fecha, -((fecha.getDay() + 6) % 7));
-}
-
-/** Las sesiones que tocarían a estas alturas de la semana (misma regla que el panel del coach). */
-function esperadasAHoy(frecuencia: number, hoy: Date): number {
-  const dia = ((hoy.getDay() + 6) % 7) + 1;
-  return Math.floor((frecuencia * dia) / 7);
-}
 
 /** Redondea al incremento del equipo, con coma flotante limpia. */
 function aIncremento(valor: number, incremento: number): number {
@@ -117,11 +107,18 @@ export interface ClienteBoceto {
   readonly series: number;
 }
 
-export function generarDatosBoceto(hoy: Date): ClienteBoceto[] {
+/** Días de esta semana (0 = lunes) en que ya entrenó, según su ritmo. */
+function diasDeEstaSemana(persona: Persona, indiceHoy: number): number[] {
+  if (persona.ritmo === "adelantada") return [0, 1, 2, 3].filter((d) => d <= indiceHoy);
+  if (persona.ritmo !== "constante") return [];
+  return DIAS_DE_ENTRENO.filter((d) => (persona.libreHoy ? d < indiceHoy : d <= indiceHoy));
+}
+
+export function generarDatosBoceto(ahora: Date): ClienteBoceto[] {
   const catalogo = new Map(BIBLIOTECA_INICIAL.map((e) => [e.id, e]));
-  const lunes = lunesDe(hoy);
-  const indiceHoy = (hoy.getDay() + 6) % 7;
-  const hoyIso = isoDe(hoy);
+  const hoyIso = fechaEnPuertoRico(ahora);
+  const lunes = lunesDe(hoyIso);
+  const indiceHoy = indiceDelDia(hoyIso);
 
   return PERSONAS.map((persona) => {
     const azar = semilla(`${persona.id}:${hoyIso}`);
@@ -165,34 +162,27 @@ export function generarDatosBoceto(hoy: Date): ClienteBoceto[] {
     );
 
     // Fechas: semanas anteriores completas (con algún fallo) y la semana en curso según el ritmo.
-    const fechas: { fecha: Date; dia: (typeof dias)[number]; semana: number }[] = [];
+    const fechas: { fecha: string; dia: (typeof dias)[number]; semana: number }[] = [];
     for (let k = persona.semanas; k >= 1; k--) {
       const inicio = sumarDias(lunes, -7 * k);
       DIAS_DE_ENTRENO.forEach((offset, i) => {
         // Marcos falla una sesión de cada tres semanas; el resto, alguna suelta.
-        const falla = persona.ritmo === "tarde" ? k % 3 === 0 && i === 3 : azar() < 0.06;
+        const falla = persona.ritmo === "irregular" ? k % 3 === 0 && i === 3 : azar() < 0.06;
         if (!falla) fechas.push({ fecha: sumarDias(inicio, offset), dia: dias[i]!, semana: persona.semanas - k });
       });
     }
-    const esperadas = esperadasAHoy(4, hoy);
-    const cuantas = persona.ritmo === "tarde"
-      ? Math.max(0, esperadas - 1)
-      : persona.libreHoy ? esperadas : Math.max(1, esperadas);
-    const ultimoDia = persona.libreHoy ? indiceHoy - 1 : indiceHoy;
-    const disponibles = [...DIAS_DE_ENTRENO.filter((d) => d <= ultimoDia),
-      ...[0, 1, 2, 3, 4, 5, 6].filter((d) => d <= ultimoDia && !DIAS_DE_ENTRENO.includes(d as 0))];
-    disponibles.slice(0, cuantas).sort((a, b) => a - b).forEach((offset, i) => {
+    diasDeEstaSemana(persona, indiceHoy).forEach((offset, i) => {
       fechas.push({ fecha: sumarDias(lunes, offset), dia: dias[i % dias.length]!, semana: persona.semanas });
     });
 
     let sesiones = 0, series = 0;
     // Una sesión antigua de Alicia queda a medias (14 de 16 series: «88 %»).
     const aMedias = persona.id === "boceto-alicia" ? fechas.length - 6 : -1;
-    fechas.forEach(({ fecha, dia, semana }, n) => {
-      const fechaIso = isoDe(fecha);
+    fechas.forEach(({ fecha: fechaIso, dia, semana }, n) => {
       const sesionId = `${persona.id}-s-${fechaIso}`;
-      const inicio = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), 18, Math.floor(azar() * 30));
-      let reloj = inicio.getTime();
+      // Empieza a las 6 de la tarde de Puerto Rico y unos minutos.
+      const minuto = String(Math.floor(azar() * 30)).padStart(2, "0");
+      let reloj = new Date(`${fechaIso}T18:${minuto}:00-04:00`).getTime();
       const recortar = n === aMedias ? 2 : 0;
       const objetivo = dia.slots.reduce((t, s) => t + s.seriesObjetivo, 0);
       let hechas = 0;

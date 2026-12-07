@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { useMovimientoReducido } from '../../aplicacion/transiciones'
 import { segunCantidad } from '../../logica/plural'
 import { Hoja, Icono } from '../../producto/ui'
+import { ZONA_HORARIA } from '../../../shared/calendario'
 
 export function ContadorResumen({ valor, demora = 0 }: { readonly valor: number; readonly demora?: number }) {
   const reducido = useMovimientoReducido()
@@ -45,7 +46,7 @@ export function ResumenSesion({ nombre, series, objetivo, ejercicios, cerrar, vo
         <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" pathLength="1" /></svg>
         <Icono nombre="check" size={30} />
       </div>
-      <p data-tour="resumen">{nombre} · {new Date().toLocaleDateString('es', { day: 'numeric', month: 'long' })}</p>
+      <p data-tour="resumen">{nombre} · {new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: ZONA_HORARIA })}</p>
       <div className="sfm-metrics resumen-sesion__cifras">
         {cifras.map(([valor, texto], indice) => (
           <div key={texto} style={{ '--demora-cifra': `${indice * 60}ms` } as CSSProperties}>

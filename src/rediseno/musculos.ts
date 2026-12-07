@@ -4,7 +4,7 @@ import type { Musculo } from "../dominio/tipos";
  * Etiquetas de músculo del rediseño (idea de la referencia de Dribbble,
  * dentro del design system):
  * - una paleta apagada, un tono por grupo muscular;
- * - lejos del verde «Al día», del ámbar «Va tarde» y del rojo de la acción
+ * - lejos del verde de «Semana completa», del ámbar de los avisos y del rojo de la acción
  *   principal: todos los tonos van del cian al rosa, más un gris para el core;
  * - sin degradados: fondo sólido oscuro y texto claro del mismo tono, con
  *   contraste AA (≥ 7:1 sobre su fondo y sobre la tarjeta);

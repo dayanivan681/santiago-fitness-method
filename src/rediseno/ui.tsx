@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import "./rediseno.css";
-import type { Situacion } from "./situacion";
+import { textoDeSemana, tonoDeSemana, type Semana } from "./situacion";
 import type { Musculo } from "../dominio/tipos";
 import { NOMBRE_MUSCULO } from "../dominio/etiquetas";
 import { GRUPO_DE_MUSCULO } from "./musculos";
@@ -49,14 +49,16 @@ export function Anillo({
   );
 }
 
-export function Estado({ situacion, pastilla = false }: { situacion: Situacion; pastilla?: boolean }) {
-  const clase = `rd-estado ${situacion === "alDia" ? "rd-estado--verde" : "rd-estado--ambar"}${pastilla ? " rd-pastilla" : ""}`;
+/** Cómo va la semana del cliente, en texto y con su color: el color nunca va solo. */
+export function Estado({ semana, pastilla = false }: { semana: Semana; pastilla?: boolean }) {
+  const tono = tonoDeSemana(semana);
+  const clase = `rd-estado rd-estado--${tono}${pastilla ? ` rd-pastilla${tono === "verde" ? " rd-pastilla--verde" : ""}` : ""}`;
   return (
     <span className={clase}>
-      {situacion === "alDia" ? <IconoRd nombre="check" size={14} />
-        : situacion === "vaTarde" ? <IconoRd nombre="reloj" size={14} />
+      {semana.situacion === "completa" ? <IconoRd nombre="check" size={14} />
+        : semana.situacion === "faltan" ? <IconoRd nombre="reloj" size={14} />
           : <IconoRd nombre="alerta" size={14} />}
-      {situacion === "alDia" ? "Al día" : situacion === "vaTarde" ? "Va tarde" : "Sin publicar"}
+      {textoDeSemana(semana)}
     </span>
   );
 }

@@ -14,6 +14,7 @@ import { listarPerfiles, listarRutinas, obtenerPerfil } from "../roles";
 import { idsDeCoachNoDisponibles } from "./bibliotecaDatos";
 import { resumen } from "../cripto";
 import { canonico } from "../../../shared/v2/importacion";
+import { fechaEnPuertoRico, lunesDe } from "../../../shared/calendario";
 export type FilaCambio = {
   cursor: number;
   cliente_id: string;
@@ -95,11 +96,13 @@ export async function planActual(db: D1Database, id: string) {
     revision: 0,
   };
 }
-/** Lunes de esta semana (AAAA-MM-DD): la actividad «esta semana» depende de él. */
-function inicioDeSemana() {
-  const semana = new Date();
-  semana.setDate(semana.getDate() - ((semana.getDay() + 6) % 7));
-  return semana.toISOString().slice(0, 10);
+/**
+ * Lunes de esta semana en Puerto Rico (AAAA-MM-DD): la actividad «esta semana»
+ * depende de él. En UTC la semana cambiaba el domingo a las 8 de la noche de
+ * Puerto Rico y el panel ponía a todos a cero con el domingo aún en curso.
+ */
+export function inicioDeSemana(ahora = new Date()) {
+  return lunesDe(fechaEnPuertoRico(ahora));
 }
 /**
  * Huella de la cartera en una sola consulta barata. El panel del coach

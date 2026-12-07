@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COLOR_GRUPO, GRUPO_DE_MUSCULO } from "./musculos";
-import { COLOR_SITUACION } from "./situacion";
+import { COLOR_TONO } from "./situacion";
 
 const luminancia = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -23,7 +23,7 @@ describe("paleta de músculos", () => {
 
   it("no repite los colores de estado y la hoja de estilos usa los mismos valores", () => {
     const css = readFileSync("src/rediseno/rediseno.css", "utf8");
-    const estados = Object.values(COLOR_SITUACION);
+    const estados = Object.values(COLOR_TONO);
     for (const [grupo, { texto, fondo }] of Object.entries(COLOR_GRUPO)) {
       expect(estados).not.toContain(texto);
       expect(css).toContain(`.rd-musculo--${grupo} { --rd-m-texto: ${texto}; --rd-m-fondo: ${fondo}; }`);

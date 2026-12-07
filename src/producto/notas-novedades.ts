@@ -23,6 +23,17 @@ export interface Novedad {
 /** De la más reciente a la más antigua. */
 export const NOVEDADES: readonly Novedad[] = [
   {
+    id: "2026-12-07-coach-semana-exacta",
+    fecha: "2026-12-07",
+    audiencia: "coach",
+    titulo: "La semana de cada cliente, en números",
+    puntos: [
+      "Cada cliente dice cuántas sesiones le faltan y cuántos días le quedan, por ejemplo «Faltan 2 · quedan 3 días». Sale en ámbar si le faltan más sesiones que días.",
+      "Cuando hace todas las sesiones de su programa verás «Semana completa». En Clientes puedes filtrar por «Les faltan» o «Semana completa».",
+      "La semana va de lunes a domingo con la hora de Puerto Rico, aunque tú o tu cliente estén de viaje.",
+    ],
+  },
+  {
     id: "2026-12-06-cliente-rediseno",
     fecha: "2026-12-06",
     audiencia: "cliente",

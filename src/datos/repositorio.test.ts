@@ -1,5 +1,6 @@
 import { describe, test, expect, afterEach, vi } from 'vitest'
-import { fechaDeHoy, fechaHaceDias, nuevoId } from './repositorio'
+import { fechaDeHoy, fechaDelTelefono, fechaHaceDias, nuevoId } from './repositorio'
+import { enZona } from '../pruebas/zonaHoraria'
 
 const FORMATO_UUID_V4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -42,13 +43,22 @@ describe('nuevoId', () => {
 })
 
 describe('fechas', () => {
-  test('fechaDeHoy usa el día local, no el UTC', () => {
-    // Arrange: 23:30 hora local. Con UTC el día podría saltar al siguiente y
-    // la sesión se guardaría con fecha equivocada.
-    const casiMedianoche = new Date(2026, 7, 18, 23, 30)
+  test('fechaDeHoy es el día de Puerto Rico, no el UTC', () => {
+    // 23:30 en Puerto Rico ya es el día siguiente en UTC: la sesión se
+    // guardaría con fecha equivocada.
+    const casiMedianoche = new Date('2026-08-18T23:30:00-04:00')
 
-    // Act + Assert
     expect(fechaDeHoy(casiMedianoche)).toBe('2026-08-18')
+    expect(fechaDeHoy(new Date('2026-08-19T00:30:00-04:00'))).toBe('2026-08-19')
+  })
+
+  test('fechaDeHoy no depende de la zona del teléfono', () => {
+    // Las 2 de la madrugada en Madrid son las 9 de la noche del día anterior en Puerto Rico.
+    const instante = new Date('2026-12-07T02:00:00+01:00')
+    enZona('Europe/Madrid', () => {
+      expect(fechaDelTelefono(instante)).toBe('2026-12-07')
+      expect(fechaDeHoy(instante)).toBe('2026-12-06')
+    })
   })
 
   test('fechaHaceDias retrocede el número de días pedido', () => {

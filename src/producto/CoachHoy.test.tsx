@@ -1,11 +1,20 @@
 import "fake-indexeddb/auto";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Coach } from "./Coach";
 import { ServicioCoach } from "./servicio";
 
-afterEach(cleanup);
+// Viernes 11-dic-2026 a mediodía en Puerto Rico: quedan 3 días. Alicia entrenó
+// hace 3 días (el martes), Marcos nada y Nora no tiene el plan publicado.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-11T12:00:00-04:00"));
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 function renderHoy() {
   return render(
@@ -26,15 +35,14 @@ it("la tarjeta de revisión ofrece un solo enlace al programa, no dos con el mis
   expect(within(seccion).getByText("Sin publicar")).toBeInTheDocument();
 });
 
-it("el resumen de la semana enseña sesiones, cumplimiento y programas por revisar", async () => {
+it("el resumen de la semana enseña sesiones hechas y programas por revisar, sin estimaciones", async () => {
   renderHoy();
   const resumen = await screen.findByRole("region", { name: "Resumen de la semana" });
-  // Alicia entrenó hace 3 días; Nora no cuenta porque su plan no está publicado.
-  expect(within(resumen).getByRole("img", { name: /de 8 sesiones hechas esta semana$/ })).toBeInTheDocument();
-  // El % se mide contra lo que toca hasta hoy y lo dice, para que no choque con «x/8».
-  expect(within(resumen).getByRole("img", { name: /^Al ritmo: \d+ por ciento de lo que toca hasta hoy$/ })).toBeInTheDocument();
-  expect(within(resumen).getByText(/^\d+ de \d+ hasta hoy$/)).toBeInTheDocument();
+  // Nora no cuenta porque su plan no está publicado.
+  expect(within(resumen).getByRole("img", { name: "1 de 8 sesiones hechas esta semana" })).toBeInTheDocument();
   expect(within(resumen).getByRole("img", { name: "1 programa por revisar" })).toBeInTheDocument();
+  // Sin el anillo «Al ritmo» ni el «x de y hasta hoy»: era una estimación.
+  expect(resumen.textContent).not.toMatch(/Al ritmo|hasta hoy|%/);
 });
 
 it("Tus clientes enlaza cada ficha y marca a quien tiene el plan sin publicar", async () => {
@@ -59,11 +67,15 @@ it("la actividad de la semana resume las sesiones registradas por día", async (
   expect(within(actividad).getByRole("img", { name: /^Sesiones por día: L \d/ })).toBeInTheDocument();
 });
 
-it("Tus clientes enseña primero a quien necesita atención (va tarde o sin publicar)", async () => {
+it("Tus clientes dice cuántas faltan y cuántos días quedan, y enseña primero lo urgente", async () => {
   renderHoy();
   const seccion = await screen.findByRole("region", { name: "Tus clientes" });
   const filas = within(seccion).getAllByRole("link").filter((l) => l.textContent !== "Ver todos");
-  const alDia = filas.map((l) => /Al día/.test(l.textContent ?? ""));
-  expect(alDia).toEqual([...alDia].sort((a, b) => Number(a) - Number(b)));
-  expect(alDia[0]).toBe(false);
+  expect(filas.map((l) => l.querySelector("strong")?.textContent)).toEqual(["Marcos Vega", "Alicia Rivera", "Nora Díaz"]);
+  // Marcos: le faltan más sesiones que días, en ámbar. Alicia llega a tiempo, en gris.
+  expect(filas[0]).toHaveTextContent("0 de 4 esta semana");
+  expect(within(filas[0]!).getByText("Faltan 4 · quedan 3 días")).toHaveClass("rd-estado--ambar");
+  expect(filas[1]).toHaveTextContent("1 de 4 esta semana");
+  expect(within(filas[1]!).getByText("Faltan 3 · quedan 3 días")).toHaveClass("rd-estado--neutro");
+  expect(seccion.textContent).not.toMatch(/Va tarde|Al día/);
 });

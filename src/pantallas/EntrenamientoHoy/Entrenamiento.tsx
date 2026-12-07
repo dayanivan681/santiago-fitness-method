@@ -26,7 +26,7 @@ import { repositorio as repositorioPorDefecto } from '../../aplicacion/repositor
 import { CuerpoEjercicio } from './CuerpoEjercicio'
 import { HojaVariantes } from './HojaVariantes'
 import { HojaEjercicio } from '../Biblioteca/HojaEjercicio'
-import { fechaDeHoy, type Repositorio } from '../../datos/repositorio'
+import type { Repositorio } from '../../datos/repositorio'
 import type { Ejercicio } from '../../dominio/tipos'
 import type { ClaveDeBorrador } from '../../logica/borrador'
 import { useMemoria, type Memoria } from '../../aplicacion/memoria'
@@ -108,7 +108,7 @@ export function Entrenamiento({
     const claves = new Map<number, ClaveDelDia>()
     if (!datos) return claves
 
-    const fecha = fechaDeHoy()
+    const { fecha } = datos
     for (const item of datos.ejerciciosDelDia) {
       claves.set(item.slot.orden, {
         participanteId: datos.participante.id,
@@ -152,6 +152,7 @@ export function Entrenamiento({
   }
 
   const {
+    fecha,
     participante,
     plantilla,
     ejerciciosDelDia,
@@ -195,7 +196,7 @@ export function Entrenamiento({
    */
   function avanzarTrasGuardar(ejercicioId: string, numeroSerie: number) {
     reanudada.current = true
-    const clave = (orden: number) => `${fechaDeHoy()}|${plantilla.id}|${orden}`
+    const clave = (orden: number) => `${fecha}|${plantilla.id}|${orden}`
     guardadas.current.set(clave(item.slot.orden), Math.max(guardadas.current.get(clave(item.slot.orden)) ?? 0, numeroSerie))
     const paso = siguienteTrasGuardar(
       slotsDelDia,

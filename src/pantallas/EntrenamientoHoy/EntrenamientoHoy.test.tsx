@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { describe, test, expect, beforeEach, vi } from 'vitest'
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, waitFor, fireEvent, cleanup, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
@@ -140,6 +140,15 @@ describe('el entrenamiento ya viene cargado (§3)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Volver a Hoy' }))
     expect(await screen.findByText('1 de 4 sesiones')).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Sesiones de la semana' })).toHaveAttribute('aria-valuenow', '1')
+  })
+
+  test('la semana se mide con las sesiones del programa, como la ve el coach', async () => {
+    // El perfil dice 3 días por semana, pero el programa publicado tiene 4 sesiones.
+    const participante = (await repositorio.participanteActual())!
+    await repositorio.guardarParticipante({ ...participante, frecuenciaEntrenamiento: 3 })
+    await abrirResumen()
+    expect(screen.getByText('0 de 4 sesiones')).toBeInTheDocument()
+    expect(screen.getByText('Sesión 1 de 4 esta semana')).toBeInTheDocument()
   })
 
   test('diez toques rápidos en peso guardan el último valor una sola vez', async () => {
@@ -1740,5 +1749,44 @@ describe('terminar con series pendientes pide confirmación (QA 20-nov, fallo 4)
       const sesiones = await repositorio.listarSesiones(participanteId)
       expect(sesiones.find((s) => s.fecha === fechaDeHoy())?.completadaEn).toBeDefined()
     })
+  })
+})
+
+describe('la hora de Puerto Rico no parte una sesión empezada', () => {
+  // Martes 8-dic a la 1 de la madrugada en Madrid: en Puerto Rico aún es el
+  // lunes 7 a las 8 de la noche. Antes de la actualización la sesión se abrió
+  // con la fecha del teléfono (el 8); después «hoy» es el 7.
+  const zonaAnterior = process.env.TZ
+  beforeEach(() => {
+    process.env.TZ = 'Europe/Madrid'
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-08T01:00:00+01:00'))
+  })
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+    if (zonaAnterior === undefined) delete process.env.TZ
+    else process.env.TZ = zonaAnterior
+  })
+
+  test('se sigue registrando en la sesión abierta con la fecha del teléfono', async () => {
+    const dia = idDeDia(participanteId, 'upper-a')
+    const sesionId = `entreno:${participanteId}|2026-12-08|${dia}`
+    await repositorio.crearSesion({ id: sesionId, participanteId, plantillaDiaId: dia, fecha: '2026-12-08' })
+    const plantilla = (await repositorio.listarPlantillas(participanteId)).find((p) => p.id === dia)!
+    await repositorio.registrarSerie({
+      id: `${sesionId}|${plantilla.slots[0]!.ejercicioId}|1`, sesionId, ejercicioId: plantilla.slots[0]!.ejercicioId,
+      numeroSerie: 1, pesoRegistradoLb: 45, repsRealizadas: 8, rir: 2, instante: '2026-12-08T00:10:00.000Z',
+    })
+    expect(fechaDeHoy()).toBe('2026-12-07')
+
+    await abrirUpperA()
+    expect(await screen.findByLabelText(`Editar la serie 1 de ${PRESS}`)).toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText(`Guardar la serie 2 de ${PRESS}`))
+    await screen.findByLabelText(`Editar la serie 2 de ${PRESS}`)
+
+    const sesiones = await repositorio.listarSesiones(participanteId)
+    expect(sesiones.map((s) => s.id)).toEqual([sesionId])
+    expect(await repositorio.listarSeriesDeSesion(sesionId)).toHaveLength(2)
   })
 })
