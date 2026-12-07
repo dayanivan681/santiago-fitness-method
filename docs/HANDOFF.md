@@ -483,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** claude-code
-- **Status:** active
+- **Owner:** unassigned
+- **Status:** complete
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-12-07T12:46:03.616Z
+- **Última sincronización:** 2026-12-07T13:08:34.609Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1635,6 +1635,14 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-07T13:08:34.609Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Semana exacta por cliente y calendario de Puerto Rico en la rama claude/semana-puerto-rico (commit 1da6ad2), PR #28 sin fusionar. Etiqueta «Faltan X · quedan D días» / «Semana completa» / «Sin publicar» en Clientes y Hoy; filtros Todos · Les faltan · Semana completa · Sin publicar; fuera «Va tarde», «Al ritmo», «x de y hasta hoy» y el % medio. «Hoy» y la semana (lunes a domingo) en hora de Puerto Rico en servidor, coach y cliente (shared/calendario.ts), sin partir una sesión ya empezada. El cliente usa las sesiones del programa publicado. Datos de boceto coherentes y regenerados en staging. Nota de novedades del coach pendiente de aprobación del dueño.
+- **Verificación:** npm test; npm run lint; npm run build
+- **Siguiente:** QA en staging (https://claude-semana-puerto-rico.santiago-fitness-method.pages.dev); el dueño aprueba el texto de la nota del coach; fusionar la PR #28 solo con el sí del dueño
+
 
 ### 2026-12-07T12:46:03.617Z | claude-code | CLAIM
 - **Estado:** active
