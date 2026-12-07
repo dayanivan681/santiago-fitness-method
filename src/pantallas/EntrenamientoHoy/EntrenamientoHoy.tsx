@@ -21,7 +21,7 @@ import type { Ejercicio } from '../../dominio/tipos'
 import { repositorio as repositorioPorDefecto } from '../../aplicacion/repositorio'
 import type { Repositorio } from '../../datos/repositorio'
 import type { Memoria } from '../../aplicacion/memoria'
-import { LETRAS_DIA, diasDeLaSemana, isoLocal } from '../../rediseno/fechas'
+import { LETRAS_DIA, diasDeLaSemana, hoyEnPuertoRico } from '../../rediseno/fechas'
 import { IconoRd } from '../../rediseno/ui'
 import { numero } from '../../rediseno/formato'
 import { useLiveQuery } from '../../nube/eventos'
@@ -58,7 +58,8 @@ export function EntrenamientoHoy({
   const enCurso = Boolean(sesionDeHoy && !sesionDeHoy.completadaEn)
   const terminada = Boolean(sesionDeHoy?.completadaEn)
 
-  const frecuencia = Math.max(1, participante.frecuenciaEntrenamiento || 1)
+  // Las sesiones del programa publicado, como en el panel del coach (no los días del perfil).
+  const frecuencia = Math.max(1, datos.sesionesDelPrograma)
   const numeroSesion = Math.min(frecuencia, datos.sesionesSemana + (terminada ? 0 : 1))
   const minutos = Math.round(
     ejerciciosDelDia.reduce((t, e) => t + e.slot.seriesObjetivo * (45 + (e.slot.descansoSegundos || 90)), 0) / 60 / 5,
@@ -109,7 +110,7 @@ export function EntrenamientoHoy({
         </section>
 
         <SemanaDelCliente repositorio={repositorio} participanteId={participante.id}
-          hechas={datos.sesionesSemana} frecuencia={participante.frecuenciaEntrenamiento} />
+          hechas={datos.sesionesSemana} frecuencia={frecuencia} />
 
         {ejerciciosDelDia.length > 0 && (
           <>
@@ -198,7 +199,7 @@ function SemanaDelCliente({ repositorio, participanteId, hechas, frecuencia }: {
 }) {
   const sesiones = useLiveQuery(() => repositorio.listarSesiones(participanteId), [repositorio, participanteId])
   const dias = diasDeLaSemana()
-  const hoy = isoLocal(new Date())
+  const hoy = hoyEnPuertoRico()
   const hechosPorDia = new Set((sesiones ?? []).filter((s) => s.completadaEn).map((s) => s.fecha))
   return (
     <section className="rd-tarjeta rd-semana" aria-label="Tu semana">

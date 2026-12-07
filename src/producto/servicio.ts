@@ -15,6 +15,7 @@ import { RepositorioMemoria } from "../nube/memoria";
 import type { Participante, Sesion } from "../dominio/tipos";
 import { unir } from "../../shared/superseries";
 import { sesionesDeSemana } from "../logica/semana";
+import { fechaHaceDias } from "../datos/repositorio";
 export type Cliente = {
   perfil: Perfil;
   plan: Plan;
@@ -307,9 +308,7 @@ export class ServicioCoach {
       // tres semanas, para que la gráfica de progreso de la demo la enseñe.
       const DIAS_ATRAS: Record<number, number> = { 2: 31, 1: 10, 0: 3 };
       for (const anterior of [2, 1, 0]) {
-        const fecha = new Date(Date.now() - DIAS_ATRAS[anterior] * 86400000)
-          .toISOString()
-          .slice(0, 10);
+        const fecha = fechaHaceDias(DIAS_ATRAS[anterior]);
         const sesion = {
           id: anterior === 0 ? "demo-entreno-anterior" : `demo-entreno-anterior-${anterior}`,
           participanteId: id,

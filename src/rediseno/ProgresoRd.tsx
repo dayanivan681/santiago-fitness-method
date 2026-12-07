@@ -8,7 +8,7 @@ import { sesionCompleta } from "../logica/resumenSesion";
 import { useLiveQuery } from "../nube/eventos";
 import { escalaDe, puntosDeProgreso, resumenDeProgreso, type PuntoProgreso } from "../logica/progresoGrafica";
 import { numero } from "./formato";
-import { isoLocal } from "./fechas";
+import { fechaEnPuertoRico, lunesDe, sumarDias } from "../../shared/calendario";
 import { IconoRd } from "./ui";
 
 /**
@@ -17,32 +17,25 @@ import { IconoRd } from "./ui";
  * guarda la app; no hay logros «guardados» aparte.
  */
 
-/** Lunes (ISO local) de la semana de una fecha ISO. */
-function lunesDe(fechaIso: string): string {
-  const d = new Date(fechaIso + "T12:00:00");
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return isoLocal(d);
-}
-
 /**
  * Semanas seguidas con al menos una sesión terminada. La semana en curso no
  * rompe la racha si aún no se ha entrenado: cuenta desde la anterior.
  */
 function semanasSeguidas(sesiones: readonly Sesion[], ahora = new Date()): number {
   const semanas = new Set(sesiones.filter((s) => s.completadaEn).map((s) => lunesDe(s.fecha)));
-  const cursor = new Date(lunesDe(isoLocal(ahora)) + "T12:00:00");
-  if (!semanas.has(isoLocal(cursor))) cursor.setDate(cursor.getDate() - 7);
+  let lunes = lunesDe(fechaEnPuertoRico(ahora));
+  if (!semanas.has(lunes)) lunes = sumarDias(lunes, -7);
   let n = 0;
-  while (semanas.has(isoLocal(cursor))) {
+  while (semanas.has(lunes)) {
     n += 1;
-    cursor.setDate(cursor.getDate() - 7);
+    lunes = sumarDias(lunes, -7);
   }
   return n;
 }
 
 /** Sesiones terminadas en el mes en curso: una cifra que sólo puede crecer. */
 function sesionesDelMes(sesiones: readonly Sesion[], ahora = new Date()): number {
-  const mes = isoLocal(ahora).slice(0, 7);
+  const mes = fechaEnPuertoRico(ahora).slice(0, 7);
   return sesiones.filter((s) => s.completadaEn && s.fecha.startsWith(mes)).length;
 }
 
@@ -180,7 +173,7 @@ export function LineaDeProgreso({ puntos, unidad }: { puntos: readonly PuntoProg
   const medio = (min + max) / 2;
   const y = (v: number) => abajo - ((v - min) / Math.max(1, max - min)) * (abajo - arriba);
   const x = (i: number) => puntos.length === 1 ? derecha : izquierda + (i * (derecha - izquierda)) / (puntos.length - 1);
-  const hoy = isoLocal(new Date());
+  const hoy = fechaEnPuertoRico();
   const descripcion = `Mejor serie por sesión: ${puntos.map((p) => `${Number(p.fecha.slice(8))} ${MESES[Number(p.fecha.slice(5, 7)) - 1]} ${numero(p.pesoLb)} ${unidad}`).join(", ")}`;
   return (
     <svg className="rd-linea" viewBox={`0 0 ${ancho} ${alto}`} width="100%" role="img" aria-label={descripcion}>

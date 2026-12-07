@@ -17,6 +17,7 @@ import type {
 } from '../dominio/tipos'
 import type { SerieConFecha } from './referencias'
 import type { IdentidadCatalogo } from '../../shared/catalogo-maestro'
+import { fechaEnPuertoRico } from '../../shared/calendario'
 
 export interface Repositorio {
   obtenerParticipante(id: string): Promise<Participante | undefined>
@@ -191,8 +192,19 @@ function uuidDeBytesAleatorios(): string {
   return `${trozo(0, 4)}-${trozo(4, 6)}-${trozo(6, 8)}-${trozo(8, 10)}-${trozo(10, 16)}`
 }
 
-/** Fecha de hoy en formato ISO corto (YYYY-MM-DD), en hora local. */
+/**
+ * Fecha de hoy (YYYY-MM-DD) en Puerto Rico, esté donde esté el teléfono: es
+ * la fecha de las sesiones y la que decide «esta semana» en toda la app.
+ */
 export function fechaDeHoy(ahora = new Date()): string {
+  return fechaEnPuertoRico(ahora)
+}
+
+/**
+ * Fecha de hoy según el reloj del propio teléfono. Sólo sirve para reconocer
+ * las sesiones guardadas antes de que la app contara con la hora de Puerto Rico.
+ */
+export function fechaDelTelefono(ahora = new Date()): string {
   const desfaseMs = ahora.getTimezoneOffset() * 60_000
   return new Date(ahora.getTime() - desfaseMs).toISOString().slice(0, 10)
 }

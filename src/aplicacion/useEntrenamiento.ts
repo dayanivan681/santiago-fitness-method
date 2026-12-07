@@ -6,9 +6,9 @@
 import { useMemoria, type Memoria } from './memoria'
 import { useLiveQuery } from '../nube/eventos'
 import { derivarReferencias, type SerieConFecha } from '../datos/referencias'
-import { fechaDeHoy, type Repositorio } from '../datos/repositorio'
+import type { Repositorio } from '../datos/repositorio'
 import { diaSugerido } from '../logica/rotacion'
-import { sesionesDeSemana } from '../logica/semana'
+import { fechaDelEntreno, sesionesDeSemana } from '../logica/semana'
 import { reemplazarEjercicio } from '../logica/plantilla'
 import { aplicarSustituciones, idSustitucion } from '../logica/sustitucion'
 import {
@@ -55,7 +55,11 @@ export interface EjercicioDelDia {
 export type AlcanceDelCambio = 'soloHoy' | 'fijar'
 
 export interface DatosEntrenamiento {
+  /** Fecha de la sesión que se entrena: la de hoy en Puerto Rico (ver `fechaDelEntreno`). */
+  readonly fecha: string
   readonly sesionesSemana: number
+  /** Sesiones del programa publicado: las mismas que cuenta el coach. */
+  readonly sesionesDelPrograma: number
   readonly participante: Participante
   readonly plantillas: readonly PlantillaDia[]
   readonly plantilla: PlantillaDia
@@ -99,8 +103,8 @@ export function useEntrenamiento(repositorio: Repositorio, memoriaDia?: Memoria<
   ): Promise<void> {
     if (!datos) return
 
-    const fecha = fechaDeHoy()
     const sesiones = await repositorio.listarSesiones(datos.participante.id)
+    const fecha = fechaDelEntreno(sesiones)
     const existente = sesiones.find(
       (sesion) => sesion.fecha === fecha && sesion.plantillaDiaId === datos.plantilla.id,
     )
@@ -169,7 +173,7 @@ export function useEntrenamiento(repositorio: Repositorio, memoriaDia?: Memoria<
 
     const id = idSustitucion(
       datos.participante.id,
-      fechaDeHoy(),
+      datos.fecha,
       datos.plantilla.id,
       orden,
     )
@@ -194,7 +198,7 @@ export function useEntrenamiento(repositorio: Repositorio, memoriaDia?: Memoria<
     await repositorio.guardarSustitucion({
       id,
       participanteId: datos.participante.id,
-      fecha: fechaDeHoy(),
+      fecha: datos.fecha,
       plantillaDiaId: datos.plantilla.id,
       orden,
       ejercicioId,
@@ -217,16 +221,17 @@ async function cargarEntrenamiento(
   repositorio: Repositorio,
   plantillaIdElegida: string | null,
 ): Promise<DatosEntrenamiento | null> {
-  const fecha = fechaDeHoy()
   const participante = await repositorio.participanteActual()
   if (!participante) return null
 
-  const [plantillas, sesiones, ejercicios, sustituciones] = await Promise.all([
+  const [plantillas, sesiones, ejercicios] = await Promise.all([
     repositorio.listarPlantillas(participante.id),
     repositorio.listarSesiones(participante.id),
     repositorio.listarEjercicios(),
-    repositorio.listarSustituciones(participante.id, fecha),
   ])
+  const fecha = fechaDelEntreno(sesiones)
+  const sustituciones = await repositorio.listarSustituciones(participante.id, fecha)
+  const sesionesDelPrograma = plantillas.length
 
   // Una publicación posterior puede quitar un día; la sesión iniciada conserva
   // su prescripción y sigue siendo accesible hasta terminarla.
@@ -277,8 +282,10 @@ async function cargarEntrenamiento(
   const ejerciciosDelDia = cargados.filter((e): e is EjercicioDelDia => e !== null)
 
   return {
+    fecha,
     participante,
     sesionesSemana: sesionesDeSemana(sesiones),
+    sesionesDelPrograma,
     plantillas,
     plantilla: plantillaHistorica,
     ejerciciosDelDia,

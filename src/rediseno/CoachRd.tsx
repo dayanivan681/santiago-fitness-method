@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { sesionCompleta } from "../../shared/superseries";
 import type { Cambio } from "../../shared/v2/contratos";
 import type { EstadoDeAcceso } from "../../shared/v2/suscripcion";
 import type { Sesion } from "../dominio/tipos";
 import { segunCantidad } from "../logica/plural";
-import { pagoPendiente, usePagos } from "../producto/pagos-contexto";
+import { pagoPendiente, usePagos, type Pagos } from "../producto/pagos-contexto";
 import { InsigniaSuscripcion } from "../producto/SuscripcionCliente";
 import { ultimos, type Cliente, type ServicioCoach } from "../producto/servicio";
-import { LETRAS_DIA, diasDeLaSemana, fechaLarga, isoLocal } from "./fechas";
-import { COLOR_SITUACION, iniciales, type Situacion } from "./situacion";
+import { diasQueQuedan, indiceDelDia } from "../../shared/calendario";
+import { LETRAS_DIA, diasDeLaSemana, fechaLarga, hoyEnPuertoRico } from "./fechas";
+import { COLOR_TONO, iniciales, porAtencion, semanaDe, tonoDeSemana, type Semana, type Situacion } from "./situacion";
 import { Anillo, Estado, IconoRd, PantallaRd } from "./ui";
 
 /**
@@ -25,27 +26,38 @@ interface Props {
   servicio: ServicioCoach;
 }
 
-/** Sesiones que tocarían a estas alturas de la semana, de lunes (1) a domingo (7). */
-function esperadasAHoy(frecuencia: number, ahora = new Date()): number {
-  const dia = ((ahora.getDay() + 6) % 7) + 1;
-  return Math.floor((frecuencia * dia) / 7);
-}
-
 /**
- * Regla del boceto, propuesta para validar con Santiago: «Va tarde» si lleva
- * menos sesiones de las que tocarían a estas alturas de la semana.
+ * Cómo va la semana de un cliente: cuántas sesiones le faltan y cuántos días
+ * quedan hasta el domingo. Sin estimaciones de «a estas alturas».
  */
-function situacionDe(c: Cliente, ahora = new Date()): Situacion {
-  if (c.plan.estado !== "publicado") return "sinPublicar";
-  const hechas = c.actividad?.semana ?? 0;
-  return hechas >= esperadasAHoy(frecuencia(c), ahora) ? "alDia" : "vaTarde";
+function semanaDelCliente(c: Cliente, pagos: Pagos, quedan: number): Semana {
+  return semanaDe({
+    publicado: c.plan.estado === "publicado",
+    plan: frecuencia(c),
+    hechas: c.actividad?.semana ?? 0,
+    quedan,
+    acceso: pagos.disponibles ? pagos.porCliente.get(c.perfil.id)?.acceso : undefined,
+  });
 }
 
-/** Primero quien necesita atención (va tarde, sin publicar) y después el resto, sin perder el orden. */
-const PRIORIDAD: Record<Situacion, number> = { vaTarde: 0, sinPublicar: 1, alDia: 2 };
-function porAtencion(clientes: readonly Cliente[]): Cliente[] {
-  return clientes.map((c, i) => ({ c, i, p: PRIORIDAD[situacionDe(c)] }))
-    .sort((a, b) => a.p - b.p || a.i - b.i).map((x) => x.c);
+function useSemanas(clientes: readonly Cliente[], pagos: Pagos): Map<string, Semana> {
+  const quedan = diasQueQuedan();
+  return useMemo(
+    () => new Map(clientes.map((c) => [c.perfil.id, semanaDelCliente(c, pagos, quedan)])),
+    [clientes, pagos, quedan],
+  );
+}
+
+/** El anillo de la fila: sesiones hechas frente a las del programa. */
+function AnilloSemana({ semana, tamano, grosor, children }: { semana: Semana; tamano: number; grosor: number; children?: ReactNode }) {
+  const conPlan = semana.situacion !== "sinPublicar";
+  return (
+    <Anillo tamano={tamano} grosor={grosor} valor={conPlan ? Math.min(1, semana.hechas / semana.plan) : 0}
+      color={COLOR_TONO[tonoDeSemana(semana)]}
+      etiqueta={conPlan ? `${semana.hechas} de ${semana.plan} sesiones esta semana` : "Sin sesiones todavía"}>
+      {children}
+    </Anillo>
+  );
 }
 
 function necesitaRevision(c: Cliente): boolean {
@@ -53,9 +65,9 @@ function necesitaRevision(c: Cliente): boolean {
     c.plan.dias.some((d) => !sesionCompleta(d.slots));
 }
 
-/** Sesiones por semana del programa publicado (no los días del perfil). */
+/** Sesiones por semana: las del programa publicado, las mismas que ve el cliente (no los días del perfil). */
 function frecuencia(c: Cliente): number {
-  return Math.max(0, c.plan.dias.length || c.perfil.frecuenciaEntrenamiento || 0);
+  return c.plan.dias.length;
 }
 
 function nombreDia(fechaIso: string): string {
@@ -65,7 +77,7 @@ function nombreDia(fechaIso: string): string {
 function detalleUltima(c: Cliente, corto: boolean): string {
   const ultima = c.actividad?.ultima;
   if (!ultima) return "";
-  const hoy = isoLocal(new Date());
+  const hoy = hoyEnPuertoRico();
   const nombre = ultima.prescripcion?.nombre ?? c.plan.dias.find((d) => d.id === ultima.plantillaDiaId)?.nombre ?? "";
   if (ultima.fecha === hoy) return corto ? `hoy ${nombre}`.trim() : `${nombre} hoy`.trim();
   const semana = diasDeLaSemana();
@@ -107,8 +119,7 @@ export function HoyCoachRd({ clientes, borradores, base, listo, servicio }: Prop
   const publicados = clientes.filter((c) => c.plan.estado === "publicado");
   const hechas = publicados.reduce((n, c) => n + (c.actividad?.semana ?? 0), 0);
   const plan = publicados.reduce((n, c) => n + frecuencia(c), 0);
-  const esperadas = publicados.reduce((n, c) => n + esperadasAHoy(frecuencia(c)), 0);
-  const cumplimiento = esperadas ? Math.min(100, Math.round((hechas / esperadas) * 100)) : 100;
+  const semanas = useSemanas(clientes, pagos);
   const pendientes = clientes.filter(necesitaRevision);
   const siguiente = pendientes[0];
   const pagosPendientes = pagos.disponibles
@@ -117,7 +128,7 @@ export function HoyCoachRd({ clientes, borradores, base, listo, servicio }: Prop
   const porDia = useActividadSemanal(servicio, clientes);
   const total = porDia?.reduce((a, b) => a + b, 0) ?? 0;
   const maximo = Math.max(1, ...(porDia ?? [0]));
-  const hoy = (new Date().getDay() + 6) % 7;
+  const hoy = indiceDelDia(hoyEnPuertoRico());
 
   return (
     <PantallaRd clase="rd-hoy-coach">
@@ -138,14 +149,7 @@ export function HoyCoachRd({ clientes, borradores, base, listo, servicio }: Prop
               <span className="rd-cifra-anillo rd-num">{hechas}<small>/{plan}</small></span>
             </Anillo>
             <span className="rd-kicker">Sesiones</span>
-          </div>
-          <div>
-            <Anillo tamano={84} grosor={8} valor={cumplimiento / 100} color="#4cc38a"
-              etiqueta={`Al ritmo: ${cumplimiento} por ciento de lo que toca hasta hoy`}>
-              <span className="rd-cifra-anillo rd-num">{cumplimiento}<small>%</small></span>
-            </Anillo>
-            <span className="rd-kicker">Al ritmo</span>
-            <small className="rd-base rd-num">{hechas} de {esperadas} hasta hoy</small>
+            <small className="rd-base">hechas esta semana</small>
           </div>
           <div>
             <Anillo tamano={84} grosor={8} valor={pendientes.length ? 1 : 0} color="#e8b23a"
@@ -169,7 +173,7 @@ export function HoyCoachRd({ clientes, borradores, base, listo, servicio }: Prop
                     {" · "}{segunCantidad(siguiente.plan.dias.length, "1 sesión", `${siguiente.plan.dias.length} sesiones`)}
                   </small>
                 </span>
-                {siguiente.plan.estado !== "publicado" && <Estado situacion="sinPublicar" pastilla />}
+                {siguiente.plan.estado !== "publicado" && <Estado semana={semanas.get(siguiente.perfil.id)!} pastilla />}
               </div>
               <Link className="rd-principal rd-principal--48" data-tour-action="abrir-cliente" data-tour-client={siguiente.perfil.id} to={`${base}/clientes/${siguiente.perfil.id}`}>Revisar programa</Link>
             </div>
@@ -207,24 +211,20 @@ export function HoyCoachRd({ clientes, borradores, base, listo, servicio }: Prop
               <Link className="rd-enlace" to={`${base}/clientes`}>Ver todos</Link>
             </div>
             <div className="rd-lista">
-              {porAtencion(clientes).slice(0, 3).map((c) => {
-                const situacion = situacionDe(c);
-                const f = frecuencia(c);
-                const semana = c.actividad?.semana ?? 0;
+              {porAtencion(clientes, (c) => semanas.get(c.perfil.id)!).slice(0, 3).map((c) => {
+                const semana = semanas.get(c.perfil.id)!;
                 const ultima = detalleUltima(c, false);
                 return (
                   <Link className="rd-fila" key={c.perfil.id} data-tour-action="abrir-cliente" data-tour-client={c.perfil.id} to={`${base}/clientes/${c.perfil.id}`}>
-                    <Anillo tamano={36} grosor={5} valor={situacion === "sinPublicar" || !f ? 0 : semana / f}
-                      color={COLOR_SITUACION[situacion]}
-                      etiqueta={situacion === "sinPublicar" ? "Sin sesiones todavía" : `${semana} de ${f} sesiones`} />
+                    <AnilloSemana semana={semana} tamano={36} grosor={5} />
                     <span className="rd-fila-cuerpo">
                       <strong>{c.perfil.nombre}</strong>
                       <small className="rd-num">
-                        {situacion === "sinPublicar" ? "Empieza al publicar su plan"
-                          : `${semana} de ${segunCantidad(f, "1 sesión", `${f} sesiones`)}${ultima ? ` · ${ultima}` : ""}`}
+                        {semana.situacion === "sinPublicar" ? "Empieza al publicar su plan"
+                          : `${semana.hechas} de ${semana.plan} esta semana${ultima ? ` · ${ultima}` : ""}`}
                       </small>
+                      <Estado semana={semana} />
                     </span>
-                    <Estado situacion={situacion} />
                   </Link>
                 );
               })}
@@ -247,10 +247,11 @@ export function HoyCoachRd({ clientes, borradores, base, listo, servicio }: Prop
 }
 
 type Filtro = "todos" | Situacion | "pagos";
+const SITUACIONES: readonly Situacion[] = ["faltan", "completa", "sinPublicar"];
 
 /**
  * En la fila sólo se avisa del pago cuando hay algo que mirar: un «Al día» de
- * pago en verde se confundía con el «Va tarde» del entrenamiento.
+ * pago en verde se confundía con cómo va la semana de entrenamiento.
  */
 function AvisoDePago({ acceso }: { acceso?: EstadoDeAcceso }) {
   if (!acceso || acceso.estado === "activa" || acceso.estado === "exenta") return null;
@@ -261,7 +262,9 @@ export function ClientesRd({ clientes, borradores, base, listo }: Props) {
   const [q, setQ] = useState("");
   const pagos = usePagos();
   const [parametros, setParametros] = useSearchParams();
-  const filtro = (parametros.get("pagos") === "pendientes" ? "pagos" : parametros.get("estado") ?? "todos") as Filtro;
+  const estado = parametros.get("estado") as Situacion | null;
+  const filtro: Filtro = parametros.get("pagos") === "pendientes" ? "pagos"
+    : estado && SITUACIONES.includes(estado) ? estado : "todos";
   const elegir = (elegido: Filtro) => {
     // Pulsar el filtro activo lo quita, como hacía el chip de pagos.
     const f = elegido === filtro ? "todos" : elegido;
@@ -272,22 +275,19 @@ export function ClientesRd({ clientes, borradores, base, listo }: Props) {
     else if (f !== "todos") siguientes.set("estado", f);
     setParametros(siguientes, { replace: true });
   };
-  const situaciones = useMemo(() => new Map(clientes.map((c) => [c.perfil.id, situacionDe(c)])), [clientes]);
-  const cuenta = (s: Situacion) => clientes.filter((c) => situaciones.get(c.perfil.id) === s).length;
+  const semanas = useSemanas(clientes, pagos);
+  const semanaDeFila = (c: Cliente) => semanas.get(c.perfil.id)!;
+  const cuenta = (s: Situacion) => clientes.filter((c) => semanaDeFila(c).situacion === s).length;
   const conPago = clientes.filter((c) => pagoPendiente(pagos.porCliente.get(c.perfil.id)));
-  const publicados = clientes.filter((c) => c.plan.estado === "publicado");
-  const esperadas = publicados.reduce((n, c) => n + esperadasAHoy(frecuencia(c)), 0);
-  const hechas = publicados.reduce((n, c) => n + (c.actividad?.semana ?? 0), 0);
-  const medio = esperadas ? Math.min(100, Math.round((hechas / esperadas) * 100)) : 100;
   const termino = q.trim().toLocaleLowerCase("es");
-  const visibles = clientes
+  const visibles = porAtencion(clientes
     .filter((c) => filtro === "todos" ? true : filtro === "pagos"
-      ? pagoPendiente(pagos.porCliente.get(c.perfil.id)) : situaciones.get(c.perfil.id) === filtro)
-    .filter((c) => c.perfil.nombre.toLocaleLowerCase("es").includes(termino));
+      ? pagoPendiente(pagos.porCliente.get(c.perfil.id)) : semanaDeFila(c).situacion === filtro)
+    .filter((c) => c.perfil.nombre.toLocaleLowerCase("es").includes(termino)), semanaDeFila);
   const opciones: [Filtro, string, number][] = [
     ["todos", "Todos", clientes.length],
-    ["alDia", "Al día", cuenta("alDia")],
-    ["vaTarde", "Va tarde", cuenta("vaTarde")],
+    ["faltan", "Les faltan", cuenta("faltan")],
+    ["completa", "Semana completa", cuenta("completa")],
     ["sinPublicar", "Sin publicar", cuenta("sinPublicar")],
     ...(pagos.disponibles && conPago.length ? [["pagos", "Pagos pendientes", conPago.length] as [Filtro, string, number]] : []),
   ];
@@ -298,10 +298,7 @@ export function ClientesRd({ clientes, borradores, base, listo }: Props) {
         <div>
           <span className="rd-kicker">Santiago FM · Coach</span>
           <h1>Clientes</h1>
-          <p className="rd-num">
-            {segunCantidad(clientes.length, "1 cliente", `${clientes.length} clientes`)}
-            {publicados.length > 0 && ` · ${medio} % de lo que toca hasta hoy`}
-          </p>
+          <p className="rd-num">{segunCantidad(clientes.length, "1 cliente", `${clientes.length} clientes`)}</p>
         </div>
         <Link className="rd-boton-icono" data-tour="nuevo" data-tour-action="abrir-alta" to={`${base}/nuevo`} aria-label="Nuevo cliente"><IconoRd nombre="mas" /></Link>
       </header>
@@ -323,25 +320,21 @@ export function ClientesRd({ clientes, borradores, base, listo }: Props) {
         {visibles.length > 0 ? (
           <div className="rd-lista" style={{ marginTop: 16 }}>
             {visibles.map((c) => {
-              const situacion = situaciones.get(c.perfil.id)!;
-              const f = frecuencia(c);
-              const semana = c.actividad?.semana ?? 0;
+              const semana = semanaDeFila(c);
               const ultima = detalleUltima(c, true);
               return (
                 <Link className="rd-fila rd-fila--72" key={c.perfil.id} data-tour-action="abrir-cliente" data-tour-client={c.perfil.id} to={`${base}/clientes/${c.perfil.id}`}>
-                  <Anillo tamano={44} grosor={4} valor={situacion === "sinPublicar" || !f ? 0 : semana / f}
-                    color={COLOR_SITUACION[situacion]}
-                    etiqueta={situacion === "sinPublicar" ? "Sin sesiones todavía" : `Cumplimiento ${Math.round((semana / Math.max(1, f)) * 100)} por ciento`}>
+                  <AnilloSemana semana={semana} tamano={44} grosor={4}>
                     <span style={{ fontSize: 13, fontWeight: 600 }}>{iniciales(c.perfil.nombre)}</span>
-                  </Anillo>
+                  </AnilloSemana>
                   <span className="rd-fila-cuerpo">
                     <strong>{c.perfil.nombre}</strong>
                     {pagos.disponibles && <AvisoDePago acceso={pagos.porCliente.get(c.perfil.id)?.acceso} />}
                     <small className="rd-num">
-                      {situacion === "sinPublicar" ? "Plan por revisar" : `${semana}/${f} esta semana${ultima ? ` · ${ultima}` : ""}`}
+                      {semana.situacion === "sinPublicar" ? "Plan por revisar" : `${semana.hechas} de ${semana.plan} esta semana${ultima ? ` · ${ultima}` : ""}`}
                     </small>
+                    <Estado semana={semana} />
                   </span>
-                  <Estado situacion={situacion} />
                 </Link>
               );
             })}
