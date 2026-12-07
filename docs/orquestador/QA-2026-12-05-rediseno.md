@@ -387,3 +387,36 @@ El dueño pidió el pase a producción con notas para clientes y coach, y aprob�
 - Build fusionó la PR #25 en main (9a725e0) y Cloudflare publicó en verde. El handoff quedó publicado (365e0fc).
 - En https://santiago-fitness-method.pages.dev la demo de cliente y la de coach ya muestran el diseño nuevo a 390×844.
 - Producción sirve el mismo archivo con las dos notas que se probó en local. Cada cliente y el coach las verán una vez al abrir la app.
+
+## Undécima vuelta (PR #28, 1da6ad2): semana en números y hora de Puerto Rico
+
+Encargo del dueño (2026-12-07): quitar «Va tarde» porque adivinaba, contar la semana con la hora de Puerto Rico y mostrar solo números exactos.
+
+Revisado en staging (https://claude-semana-puerto-rico.santiago-fitness-method.pages.dev) con la sesión de coach. «Revisión» en verde en los dos runs y Cloudflare Pages en verde.
+
+- Lunes 7, hora real: los 6 clientes con programa salen en gris, con «Faltan 4 · quedan 7 días» o «Faltan 3 · quedan 7 días». Nora sale «Sin publicar». ✔︎
+- Reloj simulado en el navegador (los datos del servidor son los del lunes):
+  - viernes 10 am: los de 4 sesiones pendientes, en ámbar (4 > 3); los de 3, en gris (3 = 3). ✔︎
+  - sábado 3 pm: todos en ámbar, primero los de 4 que faltan. ✔︎
+  - domingo 9 pm: «Faltan N · queda hoy» en Hoy y en Clientes. ✔︎
+- Filtros «Todos · Les faltan · Sin publicar»; «Semana completa» no sale mientras nadie la complete. ✔︎
+- Hoy: sin anillo «Al ritmo» y sin «hasta hoy»; queda «2/24 · hechas esta semana». Cabecera de Clientes sin porcentaje. Demo pública sin «Va tarde», «Al día» ni «Al ritmo». ✔︎
+- Sin desbordes ni textos cortados a 390×844, 382×580 y 951×537; filas de 90 px. ✔︎
+- Nota de coach «La semana de cada cliente, en números»: sale una vez y se cierra con «Entendido». ✔︎
+
+**Sin comprobar en vivo:**
+- El domingo por la noche con datos reales del servidor: hoy es lunes. Lo cubren las pruebas de Build con el reloj fijo.
+- La pantalla del cliente: entrar como cliente cerraría la sesión de coach. En staging los 7 clientes tienen 4 días y 4 sesiones, así que no cambia nada visible.
+
+**Detalle menor:** «Sin publicar» sigue en ámbar, como antes, con su icono de aviso; el ámbar significa «requiere tu atención».
+
+### Producción (2026-12-07)
+
+El dueño aprobó la nota y dijo «Sí, publícala».
+
+- Fusionada en main (bd3b335). «Revisión» en verde en main (run 47875342362). Cloudflare desplegó bd3b335 en producción.
+- Justo después de fusionar, producción todavía servía la versión anterior porque Cloudflare seguía construyendo. A los pocos minutos ya servía la nueva.
+- En la demo del coach de https://santiago-fitness-method.pages.dev a 390×844: «Faltan 4 · quedan 7 días» en Clientes, filtros «Todos · Les faltan · Sin publicar · Pagos pendientes» y el anillo «hechas esta semana» en Hoy. ✔︎
+- El código de producción ya no tiene «Va tarde» ni «Al ritmo». El único «Al día» que queda es el estado de pago (suscripción activa). ✔︎
+- Pantalla del cliente en la demo: «Sesión 1 de 4 esta semana». ✔︎
+- La nota de coach va en el código de producción. Solo sale en el panel real, no en la demo, así que Santiago la verá una vez al abrir su panel. No se comprobó en producción porque el Orquestador no entra con la cuenta de Santiago; en staging sí salió.

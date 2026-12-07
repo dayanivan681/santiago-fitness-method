@@ -1,13 +1,13 @@
 # Tablero del orquestador · Santiago Fitness Method
 
-Actualizado: 2026-11-20. Lo lleva **SFM · Orquestador**, una sesión independiente que coordina el grupo Santiago Fitness.
+Actualizado: 2026-12-07. Lo lleva **SFM · Orquestador**, una sesión independiente que coordina el grupo Santiago Fitness.
 Este archivo no lleva commit sin el sí del dueño.
 
 ## Resumen
 
 | Sesión | Dónde | Estado | Espera del dueño |
 | --- | --- | --- | --- |
-| Build | Mac (worktree propio) | **Rediseño en producción (2026-12-06).** PR #25 fusionada en main (9a725e0), Cloudflare en verde, handoff publicado (365e0fc). Incluye el ajuste del Duo (51f6fae, d0d15d4) y las notas de novedades para clientes y coach (7391d60), con QA en verde del Orquestador. La PR #26 (revisión automática en GitHub) está en verde y sin fusionar | Sí del dueño para fusionar la PR #26; decidir el aviso «Desliza a los lados» en el Duo cerrado; prueba del dueño en su teléfono |
+| Build | Mac (worktree propio) | **Semana en números en producción (2026-12-07).** PR #28 fusionada en main (bd3b335) con el sí del dueño: cada cliente dice «Faltan N · quedan D días» o «Semana completa», con la hora de Puerto Rico; se quitaron «Va tarde» y «Al ritmo». «Revisión» y Cloudflare en verde; el Orquestador lo comprobó en producción. Antes: rediseño en producción el 2026-12-06 (PR #25, 9a725e0) y revisión automática en GitHub fusionada (PR #26, 8596498). Libre | Decidir el aviso «Desliza a los lados» en el Duo cerrado; prueba del dueño en su teléfono |
 | Gifs (nuevo, bajo el orquestador) | Mac, carpeta principal | Libre | Visto bueno del Goblet pro y del Low-Bar |
 | Gifs viejo | Mac | Archivada | — |
 | SFM · Local (antiguo) · Goblet pro y design system | Mac | Archivada | — |
@@ -16,6 +16,8 @@ Este archivo no lleva commit sin el sí del dueño.
 | Santiago Fitness App → SFM · Nube · GIF horizontal del coach | Nube | Inactiva | Renombrarla; decidir PR #16 |
 
 ## Estado del repositorio
+
+**Revisión del 2026-12-07 (orquestador):** `main` en `bd3b335` (PR #28, semana en números). «Revisión» en verde en main y Cloudflare Pages desplegó ese commit en producción. Lo que sigue es el historial.
 
 **Revisión del 2026-11-23 (orquestador):**
 - `main` en `7ca582c`, sin cambios desde el 22 nov. Cloudflare Pages: success. Turno libre.
@@ -147,7 +149,7 @@ Cada cambio sube estos escalones en orden. Si uno falla, no se pasa al siguiente
    - Después abre la app en local con datos de prueba aislados (`qa:preparar`, `qa:servir`, `qa:acceso`) en los tamaños de la lista.
    - Si algo falla, no sube.
 2. **GitHub, automático.** Las pruebas corren solas en cada subida y la PR se pone en rojo si algo falla.
-   - Hoy no existe en `main`. Encargado a Build para cuando termine el ajuste del Duo.
+   - En `main` desde el 2026-12-06 (PR #26): el workflow «Revisión» corre `npm ci`, test, lint y build.
 3. **Staging, QA del Orquestador.**
    - Se revisa con el servidor real, Access, y la base de datos y las fotos de prueba, siguiendo la lista de tamaños.
    - Cuando el problema es de un aparato concreto, se usa el simulador (en local o en staging).
@@ -191,14 +193,19 @@ Cada cambio sube estos escalones en orden. Si uno falla, no se pasa al siguiente
     - Después: QA de los arreglos y aviso al dueño.
   - **Hecho:** arreglos en 136ef47, staging desplegado. La QA local confirma los 6 y no hay regresiones.
     - Espera al dueño: verlo en staging.
-    - Antes de producción: notas de novedades (coach y clientes) aprobadas por el dueño, y las reglas «Va tarde» y «Al ritmo» con Santiago.
+    - Antes de producción: notas de novedades (coach y clientes) aprobadas por el dueño, y las reglas «Va tarde» y «Al ritmo» con Santiago. (Resuelto el 2026-12-07: el dueño las quitó por imprecisas; ver la PR #28 más abajo).
   - **Tour con el dueño en staging (5-dic):** todo funciona. Salen 5 detalles nuevos (iniciales «L·», GIF recortado en tablet, logro en cero, tarjeta de gráfica vacía, «2.5» con punto): ver el QA.
   - **El dueño: «modélalo como el boceto. la idea es poder ver el uso final pero en staging antes del deploy».**
     - Encargo a Build: igualar el boceto (gráfica, «Tu recorrido», cabecera de Entrenar, lista de Hoy) más los 5 detalles del tour.
     - Script idempotente de datos sintéticos SOLO en la D1 de staging: 5 clientes como en el boceto, 8 semanas de historial y una cuenta de cliente de prueba (credenciales fuera de git, en las notas compartidas).
+- **2026-12-07, semana en números (PR #28):** el dueño pidió que el reloj corra con la hora de Puerto Rico y que nada sea confuso para Santiago: «si no es preciso y es confuso, mejor eliminarlo». Eligió cambiar «Va tarde» por números exactos.
+  - Ahora cada cliente dice «Faltan N · quedan D días» (o «queda hoy» el domingo) y sale en ámbar solo si le faltan más sesiones que días. Si hizo todas las de su programa, «Semana completa».
+  - Se quitaron «Va tarde», «Al día» (de la semana) y el anillo «Al ritmo». La semana va de lunes a domingo con la hora de Puerto Rico, en el servidor y en el teléfono.
+  - QA en staging en verde (undécima vuelta de `QA-2026-12-05-rediseno.md`). Fusionada con el sí del dueño (bd3b335). «Revisión» y Cloudflare en verde, y comprobada en producción.
+  - Nota de coach «La semana de cada cliente, en números», aprobada por el dueño. Santiago la verá una vez al abrir su panel real.
 
 ## Pendientes del dueño
-- Aprobar el aviso de novedades para clientes del rediseño (`docs/orquestador/NOVEDADES-BORRADOR.md`, opción A o B) y decidir si Build construye el área de clientes del boceto. El boceto no es código: no está en producción.
+- ~~Aprobar el aviso de novedades para clientes del rediseño y decidir si Build construye el área de clientes del boceto~~ (publicado con el rediseño el 2026-12-06).
 0. ~~PR #18: probar en el iPhone y aprobar la nota~~ (hecho el 2026-11-22).
 1. Renombrar las dos sesiones de la nube (nombres arriba).
 2. Visto bueno del Low-Bar Squat, para pasar al Heel-Elevated Squat.
@@ -206,3 +213,5 @@ Cada cambio sube estos escalones en orden. Si uno falla, no se pasa al siguiente
 4. ~~Subir los 3 MP4~~ (hecho) y ~~verlos en la app~~ (verificado en simulador de iPhone el 2026-11-20). El dueño lo comprobó en su iPhone real y está bien. Falta la app instalada, el modo sin conexión y «reducir movimiento».
    El Lateral Raise no era un fallo: la ficha del coach se llama «Dumbbell Lateral Raise»; la fija «Elevación lateral con mancuernas» sigue con su GIF.
 5. ~~Registrar la subida en `docs/HANDOFF.md`~~: hecho en `d65dafd`.
+6. Decisiones abiertas: el aviso «Desliza a los lados» en el Duo cerrado, FitForge, las llaves de prueba de Stripe, los extras de Higgsfield y el color de la gráfica de progreso.
+7. Probar la semana en números en su teléfono (opcional).
