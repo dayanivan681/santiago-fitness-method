@@ -23,6 +23,58 @@ export interface Novedad {
 /** De la más reciente a la más antigua. */
 export const NOVEDADES: readonly Novedad[] = [
   {
+    id: "2026-12-06-cliente-rediseno",
+    fecha: "2026-12-06",
+    audiencia: "cliente",
+    titulo: "Tu app, más clara",
+    puntos: [
+      "En Hoy ves tu sesión de un vistazo: ejercicios, series, minutos y cómo va tu semana.",
+      "Al entrenar tienes a mano lo que levantaste la última vez.",
+      "En Progreso aparecen tus logros: tu racha, tus récords y las sesiones completas.",
+    ],
+  },
+  {
+    id: "2026-12-06-coach-rediseno",
+    fecha: "2026-12-06",
+    audiencia: "coach",
+    titulo: "Tu panel, renovado",
+    puntos: [
+      "En Hoy ves de un vistazo cuántas sesiones llevan tus clientes esta semana, quién va al ritmo y qué programas tienes por revisar.",
+      "En Clientes filtras con un toque quién va tarde, quién tiene el programa sin publicar y quién tiene pagos pendientes.",
+      "La biblioteca muestra cada ejercicio con el color de su músculo, y lo que guardas se aplica al momento.",
+    ],
+  },
+  {
+    id: "2026-11-22-cliente-registro-series",
+    fecha: "2026-11-22",
+    audiencia: "cliente",
+    titulo: "Registrar tus series, más fácil",
+    puntos: [
+      "Al tocar el peso o las reps, lo que escribes sustituye al número anterior. Si un peso parece un error, te preguntamos antes de guardarlo.",
+      "Si terminas la sesión con series pendientes, te pedimos que lo confirmes.",
+    ],
+  },
+  {
+    id: "2026-11-22-coach-panel-agil",
+    fecha: "2026-11-22",
+    audiencia: "coach",
+    titulo: "Tu panel, más ágil",
+    puntos: [
+      "En la biblioteca puedes buscar en español o en inglés: «squat» encuentra «Sentadilla con barra».",
+      "Al crear un cliente, cada paso empieza arriba, con su título a la vista.",
+      "La guía de inicio ya no aparece cada vez que entras; la tienes siempre en Ayuda.",
+    ],
+  },
+  {
+    id: "2026-11-20-coach-animacion-video",
+    fecha: "2026-11-20",
+    audiencia: "coach",
+    titulo: "Movimientos en vídeo",
+    puntos: [
+      "Ahora puedes subir el movimiento de un ejercicio como vídeo corto (MP4): se ve más nítido y carga más rápido.",
+    ],
+  },
+  {
     id: "2026-10-28-cliente-instalar-app",
     fecha: "2026-10-28",
     audiencia: "cliente",

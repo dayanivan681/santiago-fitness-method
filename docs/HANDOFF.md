@@ -56,6 +56,38 @@ antiguos de `/tmp` son evidencia local resumida, no requisitos para retomar.
 `solicitudes-api-borrador.json` está obsoleto: no ejecutarlo. El modelo exacto de
 las generaciones en ChatGPT no se verificó.
 
+### Biblioteca de producción: 3 MP4 sustituyen sus GIF — 20 de noviembre de 2026
+
+El chat Gifs subió con el sí del dueño tres vídeos a la biblioteca del coach en
+producción, después de publicarse el PR #17 (soporte MP4). No hubo cambios de
+código ni commits en esa subida; esta entrada solo la documenta.
+
+| Ejercicio del coach | Archivo subido |
+| --- | --- |
+| M02-111 Goblet Squat | `goblet-squat-60fps.mp4` |
+| M02-177 Romanian Deadlift con mancuernas | `romanian-deadlift-dumbbells-60fps.mp4` |
+| M02-049 Dumbbell Lateral Raise | `dumbbell-lateral-raise-60fps.mp4` |
+
+- **Método, igual que el editor de la app:** vídeo en R2 en
+  `biblioteca/<id>/animacion.mp4`; foto fija = primer cuadro (JPEG 834×1112);
+  fila de `ejercicios_coach_animacion` y `actualizado_en` actualizados en D1; el
+  GIF anterior se borró de R2.
+- **Comprobaciones:** SHA-256 de los objetos en R2 idéntico a los originales. D1
+  cuenta 3 MP4 y 241 GIF (244 ejercicios activos con animación).
+- **Respaldo de lo sustituido** (foto, GIF y filas D1):
+  `~/code/sfm-assets/respaldo-biblioteca-2026-11-20/`, fuera del repositorio.
+- **QA:** simulador iPhone 18 Pro (iOS 27.2, Safari, sesión de coach): se ve la
+  nota «Movimientos en vídeo», aparecen las insignias «Tuyo» y «Vídeo», y los
+  vídeos arrancan solos y en bucle. El dueño lo comprobó también en su iPhone
+  real. **Sin comprobar:** app instalada (PWA), modo sin conexión y «reducir
+  movimiento».
+- **Aclaración:** la ficha fija «Elevación lateral con mancuernas» conserva su
+  GIF; la sustituida es la del coach, «Dumbbell Lateral Raise».
+- **Mejora pendiente, no urgente:** mientras el vídeo carga se ve negro 2–5 s;
+  se podría mostrar la foto fija como póster.
+- Estos MP4 no son los candidatos del piloto de arriba: aquellos GIF siguen sin
+  integrarse.
+
 ### Cómo tomar el turno en Claude Code
 
 Leer `CLAUDE.md`, esta sección y el README del piloto. En un árbol limpio:
@@ -451,11 +483,11 @@ trabaja y lo publica antes de que el otro continúe.
 
 ## Estado actual
 
-- **Owner:** unassigned
-- **Status:** complete
+- **Owner:** claude-code
+- **Status:** active
 - **Rama coordinada:** `main`
 - **Repositorio:** https://github.com/dayanivan681/santiago-fitness-method
-- **Última sincronización:** 2026-11-13T14:22:45.383Z
+- **Última sincronización:** 2026-12-07T12:46:03.616Z
 
 **Liberación del turno (claude-code, 2026-10-20):** codex reclamó «Investigar
 destello residual B7 y completar QA pendiente en simulador» (`2f2358f`) y agotó
@@ -1603,6 +1635,478 @@ los nombres supuestos del borrador: primero se completaron las correcciones y QA
   queda pendiente recapturarlas. No se declara READY FOR SANTIAGO.
 
 <!-- HANDOFF-ENTRIES -->
+
+### 2026-12-07T12:46:03.617Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Semana con la hora de Puerto Rico y números exactos («Faltan X · quedan D días») en lugar de «Va tarde»; rama claude/semana-puerto-rico con su PR, sin fusionar
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-06T22:19:46.432Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #25 fusionada en main con merge commit 9a725e0 (como la #24), con el sí del dueño y la QA de staging en verde del Orquestrador. Producción publicada: Cloudflare Pages, despliegue 4034a209, entorno Production, rama main, commit 9a725e0. Incluye el rediseño, el iPhone Duo (cerrado, vertical y horizontal con pestañas en columna) y las notas de novedades «Tu app, más clara» (cliente) y «Tu panel, renovado» (coach). Sin migraciones; nada que tocar en D1. La rama claude/rediseno-demo se conserva. La PR #26 sigue sin fusionar.
+- **Verificación:** PR #25 MERGEABLE/CLEAN, head 7391d60; merge-tree sin conflictos; sin migraciones ni docs/cliente; Cloudflare Pages production success (4034a209)
+- **Siguiente:** Dueño: decidir la PR #26 (revisión automática) y el aviso «Desliza a los lados» en el Duo cerrado
+
+
+### 2026-12-06T22:17:52.591Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Fusionar la PR #25 (rediseño + Duo + notas de novedades) en main y publicar producción; QA en verde y sí del dueño
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-06T16:18:04.315Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Notas de novedades del rediseño en PR #25 (claude/rediseno-demo, 7391d60, solo staging): «Tu app, más clara» (cliente) y «Tu panel, renovado» (coach), fecha 2026-12-06, texto aprobado por el dueño, arriba del todo en src/producto/notas-novedades.ts. Cada una sale una vez por dispositivo y solo a su audiencia; se cierra con Entendido o con la X. Sin fusionar: la PR #25 espera la QA de staging del Orquestador.
+- **Verificación:** npm test (1218); npm run lint; npm run build (tsc -b); QA local con datos aislados: notas de cliente y coach a 390x844 y 382x580, dispositivo nuevo y existente, cierre y recarga; Cloudflare Pages success
+- **Siguiente:** Orquestador: QA de staging; con «QA en verde», Claude Code fusiona la PR #25 en main
+
+
+### 2026-12-06T16:13:33.611Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Notas de novedades del rediseño (cliente y coach) en claude/rediseno-demo para staging, antes de publicar la PR #25
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-06T16:13:28.041Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Revisión automática en GitHub Actions: PR #26 (claude/ci-github-actions, a1563b4) abierta sin fusionar. .github/workflows/revision.yml corre npm ci, npm test, npm run lint y npm run build con Node 24 en cada push y PR; sin secretos, solo lectura, no despliega. Primera ejecución en Linux en verde (push y PR, ~2 min): 134 archivos de prueba, lint 0 avisos, build. Ninguna prueba queda fuera.
+- **Verificación:** GitHub Actions run 47670350541 (push) y 47670351412 (pull_request) success; simulación limpia local; QA local en los 8 tamaños
+- **Siguiente:** Dueño: decidir si fusiona la PR #26
+
+
+### 2026-12-06T16:00:19.580Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Revisión automática en GitHub Actions: push de claude/ci-github-actions, PR sin fusionar y primera ejecución
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-06T15:55:49.002Z | claude-code | PUBLISH
+- **Estado:** blocked
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Revisión en GitHub Actions lista en local (rama claude/ci-github-actions, commit a1563b4, sin push): .github/workflows/revision.yml corre npm ci, npm test, npm run lint y npm run build con Node 24 en cada push y PR, sin secretos ni despliegue. Bloqueo: GitHub rechaza el push porque el token de gh no tiene el permiso workflow (tiene repo, gist, read:org). El dueño debe ejecutar: gh auth refresh -h github.com -s workflow.
+- **Verificación:** Simulación limpia (env vacío, CI=true, TZ=UTC, sin .dev.vars): npm ci; npm test (134 archivos, 1163 pruebas); npm run lint; npm run build; QA local con datos aislados en los 8 tamaños
+- **Siguiente:** Dueño: dar el permiso workflow al token de gh; después Claude Code hace push, abre la PR sin fusionar y comprueba la primera ejecución
+
+
+### 2026-12-06T15:53:12.761Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Revisión automática en GitHub Actions: npm ci, test, lint y build en cada push y PR (rama claude/ci-github-actions, PR sin fusionar)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-06T15:40:04.596Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Duo abierto en horizontal (PR #25, d0d15d4, solo staging): desde 800 de ancho y hasta 760 de alto las pestañas pasan a una columna de 84 px a la izquierda (cliente y coach), indicador rojo en el borde del contenido, env(safe-area-inset-left/top/bottom). Progreso de la sesión y descanso centrados en el contenido. Abajo siguen en 382, 669×951, 390×844 y 768×1024. Se quita la compactación bajo 600 del horizontal. Solo CSS y duo.test.ts. Sin nota de novedades.
+- **Verificación:** npm test (1218); npm run lint; npm run build (tsc -b); QA local con datos aislados en 390x844, 375x667, 382x580, 382x640, 951x537, 867x669, 669x951 y 768x1024; Cloudflare Pages success
+- **Siguiente:** Orquestador: probar el horizontal en el simulador QA Duo; después, el workflow de GitHub Actions en su propia rama
+
+
+### 2026-12-06T15:38:37.551Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Duo abierto en horizontal: pestañas en una columna a la izquierda (PR #25, solo staging)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-06T15:07:02.616Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Duo con tamaños reales (PR #25, 51f6fae, solo staging): el Duo cerrado da 382 de ancho, así que se reconoce por estrecho y bajo (hasta 389×700): Hoy con GIF pequeño junto al título y Entrenar compacto; también iPhone SE y mini en Safari. Bajo 600 de alto (cerrado y horizontal en Safari) la cabecera del cliente y las cifras de Hoy bajan. Sin cambios en iPhones de 390 o más (tampoco en Safari) ni en 951×669, 867×669 o 669×951. Sin nota de novedades.
+- **Verificación:** npm test (1216); npm run lint; npm run build (tsc -b); Cloudflare Pages success
+- **Siguiente:** Orquestador: repetir en el simulador QA Duo las cinco combinaciones
+
+
+### 2026-12-06T15:05:27.869Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Duo con tamaños reales del simulador: cerrado 382 de ancho y horizontal en Safari (PR #25, solo staging)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-06T05:37:41.688Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Rediseño en el iPhone Duo (PR #25, f4b9759, solo staging): solo CSS entre 441 y 959 px de ancho y desde 500 px de alto, sin cambios en iPhones normales ni en el portátil del coach. Cerrado: Hoy con GIF al lado y Entrenar compacto a 44 px; abierto en vertical: columna de 508 px (coach 600); abierto en horizontal: Hoy y Entrenar en dos columnas, Hoy del coach en rejilla. Alturas con env(safe-area-inset-*); test duo.test.ts. Sin nota de novedades.
+- **Verificación:** npm test (1214); npm run lint; npm run build (tsc -b); Cloudflare Pages success
+- **Siguiente:** Orquestador: probar en staging en el Duo real (exterior, interior vertical y horizontal)
+
+
+### 2026-12-06T05:35:35.948Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Rediseño en el iPhone Duo, coach y cliente (PR #25, solo staging)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-06T04:22:25.510Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Guardados del coach al momento (PR #25, e1682a1, solo staging): publicar, borrador y perfil dicen Publicando…/Guardando… con giro, sin doble toque, éxito al terminar el guardado y recargas detrás; crear cliente con la misma señal; ejercicio con Subiendo foto…/GIF… y recarga detrás.
+- **Verificación:** npm test (1209); npm run lint; npm run build; Cloudflare Pages success
+- **Siguiente:** Orquestador: comprobar en staging
+
+
+### 2026-12-06T04:20:59.173Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Botones del coach que esperan al servidor (PR #25, solo staging)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-06T02:41:29.296Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Toque de app nativa (PR #25, 51191fb, solo staging): regla :active común coach/cliente (filas resaltan, botones scale 0,96 con muelle, texto opacidad, salto de icono en pestañas; reduced-motion solo opacidad); touchstart pasivo para :active en iOS; vibración en completar serie, guardar/publicar y fin del descanso (iOS 18: experimento del interruptor).
+- **Verificación:** npm test (1204); npm run lint; npm run build; Cloudflare Pages success
+- **Siguiente:** Dueño: probar toque y vibración en su iPhone en staging; decidir si los guardados del coach responden antes de la red
+
+
+### 2026-12-06T02:39:47.019Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Toque de app nativa y vibración (PR #25, solo staging)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-06T02:34:51.232Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Fluidez del scroll (PR #25, 1ae0f1d, solo staging): gesto de volver en franja de 24 px sin touchmove no pasivo global; Biblioteca con content-visibility por grupo y miniaturas de 168 px; sincronización y consultas de 4 s sin avisar si no cambia nada; barra de Entrenar sin backdrop-filter.
+- **Verificación:** npm test (1200); npm run lint; tsc -b; npm run build; Cloudflare Pages success
+- **Siguiente:** Orquestador: comprobar el scroll en staging en el teléfono del dueño
+
+
+### 2026-12-06T02:33:18.433Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Fluidez del scroll en coach y cliente (PR #25, solo staging)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T22:43:51.720Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Rediseño en staging (PR #25, commit 23539d5, sin fusionar): Progreso abre en el ejercicio principal con más libras ganadas en carga total; etiquetas de músculo a 14 px para que se lean las tildes y el equipo en otra línea; Entrenar pregunta al cliente «¿Cuántas repeticiones más podrías hacer?» con RIR pequeño (el coach sigue viendo RIR). Sin migraciones ni nota de novedades. Cloudflare Pages en verde.
+- **Verificación:** npm test (1191); npm run lint; npm run build; tsc -b — en la rama claude/rediseno-demo
+- **Siguiente:** QA del orquestrador en staging
+
+
+### 2026-12-05T22:39:50.084Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Rediseño en staging (PR #25): ejercicio principal por subida absoluta, tildes de músculos y pregunta del RIR
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T22:37:25.975Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Rediseño en staging (PR #25, commit 27402ae, sin fusionar): Progreso abre en el ejercicio principal que más progresa; Completas solo cuenta sesiones con todas sus series; Tu recorrido enseña 3 y Ver todo; Tus clientes del coach prioriza Va tarde y Sin publicar; etiquetas de músculo con paleta apagada AA en Biblioteca y editor; miniaturas foto/GIF/marcador; Biblioteca, ficha del cliente, editor, Entrenar juntos, Medidas y Fotos con el estilo nuevo (solo aspecto). Sin migraciones ni nota de novedades. Cloudflare Pages en verde.
+- **Verificación:** npm test (1187); npm run lint; npm run build; tsc -b — en la rama claude/rediseno-demo
+- **Siguiente:** QA del orquestrador en staging con la sesión de coach y la de Alicia
+
+
+### 2026-12-05T22:27:25.225Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Rediseño en staging (PR #25): 4 detalles de QA, etiquetas de músculo y restyle de Biblioteca, ficha del cliente y pantallas restantes
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T21:01:46.213Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** PR #25: igualar el boceto y datos de uso en staging
+- **Cambios:** Commit d7da8ae en claude/rediseno-demo (PR #25, sin fusionar): gráfica y Tu recorrido del boceto, cabecera de Entrenar en segmentos, filas de Hoy sin miniaturas, logros solo conseguidos, iniciales sin símbolos, decimales con coma. scripts/staging-datos-boceto.mjs escribió 5 clientes sintéticos (121 sesiones, 1934 series) solo en santiago-staging, con respaldo y ensayo. Producción intacta.
+- **Verificación:** npm test (1174); npm run lint; npm run build; tsc -b; ensayo local y --aplicar en staging
+- **Siguiente:** QA del dueño en staging como coach y como Alicia. Pagos en staging requieren claves de prueba de Stripe en preview (decisión del dueño).
+
+
+### 2026-12-05T20:50:12.345Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** PR #25: igualar el boceto y datos de uso sintéticos en staging (nunca producción)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T20:20:44.879Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Seis arreglos de la QA del rediseño (PR #25, solo staging)
+- **Cambios:** Commit 136ef47 en claude/rediseno-demo (PR #25, sin fusionar): insignias de pago solo con problema, % del coach rotulado Al ritmo con su base, Progreso del cliente sin % (sesiones este mes), botón Cambiar, Barlow Condensed 700 en títulos y hoja de cierre, G oficial de Google. Main solo recibe este cierre.
+- **Verificación:** npm test (1169); npm run lint; npm run build; tsc -b
+- **Siguiente:** QA del dueño en staging. Fusionar y la nota de novedades solo con su sí explícito.
+
+
+### 2026-12-05T20:16:18.437Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Seis arreglos de la QA del rediseño en claude/rediseno-demo (PR #25, solo staging)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T20:10:26.446Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Rediseño del boceto en la app real, solo en staging
+- **Cambios:** Rediseño aplicado en la rama claude/rediseno-demo, PR #25 sin fusionar. Vista previa de Cloudflare Pages con [env.preview] (staging). Main solo recibe este cierre de turno: sin código, migraciones ni novedades.
+- **Verificación:** npm test (1167); npm run lint; npm run build; tsc -b
+- **Siguiente:** Revisión del dueño en staging. Fusionar el PR #25 y la nota de novedades solo con su sí explícito.
+
+
+### 2026-12-05T19:53:15.954Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Rediseño del boceto solo en la demo (/demo/*), PR sin fusionar para vista previa
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T12:41:10.322Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #24 (bugs menores 3–6) fusionado en main como be81d5c con el sí del dueño; despliegue de Cloudflare Pages en success. Sin nota de novedades.
+- **Verificación:** npm test 1163/1163; npm run lint; tsc -b; npm run build
+- **Siguiente:** Orquestrador: QA en producción del PR #24
+
+
+### 2026-12-05T12:37:52.173Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Fusionar PR #24 (bugs menores 3–6)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T11:40:36.823Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #24 en borrador (rama claude/bugs-menores-3-6), un commit por bug: 3) Range fuera del vídeo da 416 (antes 500), varios tramos sirven entero; 4) solo marcas ftyp de MP4 (rechaza MOV, 3GP, HEIC, AVIF; los 3 MP4 de producción siguen valiendo); 5) intermitencias: bug real de la demo (UUID acabado en 0 rompía la insignia de pago y la lista del coach) y carrera de selección en FilaSerie.entrada; 6) transiciones saltadas capturadas y data-transicion solo lo borra la transición en curso; no hay doble transición por navegación.
+- **Verificación:** npm test 1163/1163 x5; npm run lint; tsc -b; npm run build; npm run test:http 121 PASS
+- **Siguiente:** Orquestrador: QA del PR #24 y sí del dueño para fusionar
+
+
+### 2026-12-05T11:27:44.375Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Bugs menores 3-6 del repaso (Range 416, marcas MP4, test intermitente, transiciones) en PR borrador
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T04:11:19.533Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #23 (react-router 7.18.7) fusionado con el sí del dueño (confirmado también en el chat de Build) como 5b0fc29; despliegue de Cloudflare Pages en main: success. npm audit --omit=dev en main: 0 vulnerabilidades.
+- **Verificación:** main: npm ci; npm test 1133/1133; npm run lint; npx tsc -b; npm run build; npm audit --omit=dev 0
+- **Siguiente:** QA en producción del orquestador
+
+
+### 2026-12-05T04:07:25.587Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Fusionar PR #23 (react-router 7.18.7)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T03:53:10.138Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #23 en borrador: react-router ^7.18.3 -> ^7.18.7 (GHSA-2rq8, GHSA-qhgm, GHSA-mjj8). Lockfile: solo la entrada de react-router. Notas 7.18.4-7.18.7 sin efecto en las APIs que usamos. Sin nota de novedades. Sin fusionar.
+- **Verificación:** npm ci; npm test 1133/1133; npm run lint; npx tsc -b; npm run build; npm run test:http 115 PASS; npm audit --omit=dev 0 vulnerabilidades
+- **Siguiente:** QA del orquestador del PR #23 y sí del dueño para fusionarlo
+
+
+### 2026-12-05T03:51:14.966Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Actualizar react-router (GHSA-2rq8, GHSA-qhgm, GHSA-mjj8)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T03:29:23.021Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Fusionados con el sí del dueño (confirmado también en el chat de Build): PR #20 zod 4.6.7 (a3f0712), PR #22 MP4 corto pesado al recorte (19c5e93), PR #21 Enter en reps guarda lo que muestra el campo (0e3f3b0). Los tres despliegues de Cloudflare Pages en main terminaron en success. npm audit --omit=dev en main: zod resuelto, pero queda 1 vulnerabilidad alta nueva en react-router 7.0.0-7.18.4 (fix disponible), fuera de alcance.
+- **Verificación:** npm test (main 1133/1133 en dos pasadas; una primera pasada justo tras npm ci dio 1 fallo intermitente); npm run lint; npx tsc -b; npm run build
+- **Siguiente:** QA en producción del orquestador; decidir con el dueño un PR para actualizar react-router
+
+
+### 2026-12-05T03:18:13.087Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Fusionar PR #20 (zod), #22 (MP4 coach) y #21 (reps clientes)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-12-05T02:31:56.688Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Bugs del repaso 2026-12-04 en dos PR en borrador. PR #21 (clientes): Enter en reps guarda el valor que muestra el campo (vacío = valor de entrada), y el aviso anómalo usa ese valor. PR #22 (coach): MP4 corto >5 MB va al recorte a GIF en vez de un error sin salida. Sin nota de novedades. Sin fusionar.
+- **Verificación:** npm test (PR21 1133/1133, PR22 1129/1129); npm run lint; npx tsc -b; npm run build
+- **Siguiente:** QA del orquestador de PR #21 y #22 y sí del dueño para fusionarlos por separado
+
+
+### 2026-12-05T02:28:37.772Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Arreglar 2 bugs del repaso 2026-12-04: reps con valor intermedio (clientes) y MP4 corto >5 MB sin recorte (coach), dos PR en borrador
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-11-23T13:54:39.142Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #20 en borrador (claude/zod-seguridad, 6d…): zod 4.5.4 → 4.6.7 para cerrar GHSA-mrhx-c7xc-m3w5 (alta). Solo cambia zod en package.json y package-lock.json. Sin nota de novedades (cambio interno). Sin fusionar ni desplegar.
+- **Verificación:** npm ci; npm test 1129/1129; npm run lint; npx tsc -b; npm run build; npm run test:http 115 PASS (runtime local aislado); npm audit --omit=dev: 0 vulnerabilidades
+- **Siguiente:** Orquestador hace QA del PR #20 y pide el sí del dueño para fusionar.
+
+
+### 2026-11-23T13:52:50.273Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Actualizar zod a >=4.6.6 (GHSA-mrhx-c7xc-m3w5)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-11-22T14:43:08.360Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #18 fusionado en main (f8ca827) con el sí del dueño («Probado, publícalo», confirmado también en la sesión Build): peso y reps seleccionan al tocar, avisan o bloquean valores anómalos (umbrales aprobados), número de 4 cifras cabe, confirmar Terminar sesión con series pendientes. Nota de cliente «Registrar tus series, más fácil» aprobada (e9b9831). Cloudflare Pages producción: success (7cd4b07c); verificado que el JS servido lleva 2026-11-22-cliente-registro-series.
+- **Verificación:** npm test 1129/1129; npm run lint; npx tsc -b; npm run build
+- **Siguiente:** Orquestador hace la QA en producción.
+
+
+### 2026-11-22T14:41:02.423Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Fusionar PR #18 (entrenar: peso seguro, número que cabe, confirmar al terminar)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-11-22T14:27:02.397Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #19 fusionado en main (de36fa4) con el sí del dueño, confirmado también en la sesión Build: buscador bilingüe ES/EN, alta que vuelve arriba al cambiar de paso, recorrido del coach real solo desde Ayuda. Nota de coach «Tu panel, más ágil» aprobada; nota de cliente del buscador retirada. Cloudflare Pages producción: success (82a4daaa); verificado que producción sirve la nota de coach y los sinónimos. PR #18 recortado, en borrador: revertido el fallo 3 (barras, 389137a), nota de cliente de 2 puntos pendiente de aprobación (40a6eb1), al día con main (a71fa60).
+- **Verificación:** PR #19 antes de fusionar: npm test 1112/1112, lint, tsc -b, build. PR #18 tras ponerlo al día: npm test 1129/1129, lint, tsc -b, build
+- **Siguiente:** El dueño prueba el PR #18 en su iPhone con la vista previa de la rama y aprueba la nota de cliente antes de fusionarlo.
+
+
+### 2026-11-22T14:15:36.272Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Fusionar PR #19 (sin nota de cliente) y recortar PR #18
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-11-22T14:12:52.213Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #19 (claude/qa-alta-buscador), commit c868bbc: el recorrido de 4 pasos del coach real ya no sale solo al entrar en /admin; se abre desde Ayuda › Ver recorrido (decisión del dueño 2026-11-22). Demo y bienvenida del cliente sin cambios. Nota de coach actualizada a «Tu panel, más ágil» (3 puntos), pendiente de aprobación. Sin fusionar ni desplegar.
+- **Verificación:** npm test (1112/1112); npm run lint; npx tsc -b; npm run build
+- **Siguiente:** Orquestador repite la QA del PR #19; el dueño aprueba notas y fusión de #18 y #19.
+
+
+### 2026-11-22T14:11:04.962Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Quitar recorrido automático del coach real en /admin (PR #19)
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-11-22T13:54:40.435Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** QA 20-nov del orquestador: PR en borrador, pendientes de QA. PR #18 (claude/qa-entrenar): fallos 1-4 de Entrenar (peso/reps seleccionan al tocar, sin 0 delante, aviso y tope de valores anómalos; número de 4 cifras cabe; una sola barra durante el descanso; confirmar Terminar sesión con series pendientes). PR #19 (claude/qa-alta-buscador): alta de cliente vuelve arriba al cambiar de paso; buscador bilingüe ES/EN en biblioteca de cliente, coach y fichas del catálogo. Notas de novedades pendientes de aprobación del dueño.
+- **Verificación:** npm test (PR18 1121/1121, PR19 1112/1112); npm run lint; npx tsc -b; npm run build
+- **Siguiente:** Orquestador hace QA sobre las vistas previas; el dueño aprueba umbrales de peso/reps, que Terminar sesión se oculte durante el descanso y las notas; luego fusionar #18 y #19 (conflicto trivial en notas-novedades.ts).
+
+
+### 2026-11-22T13:35:25.568Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** QA 20-nov: fallos 1–5 y buscador bilingüe
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-11-20T22:45:39.049Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Registrada en docs/HANDOFF.md la subida del 20 de noviembre de 3 MP4 a la biblioteca de producción (M02-111 Goblet Squat, M02-177 Romanian Deadlift con mancuernas, M02-049 Dumbbell Lateral Raise), que sustituyen sus GIF: método R2/D1, SHA-256 verificado, D1 con 3 MP4 y 241 GIF, respaldo fuera del repo, QA en simulador iPhone 18 Pro e iPhone real del dueño. Solo documentación.
+- **Verificación:** npm test (1104/1104); npm run lint; npm run build
+- **Siguiente:** Sin comprobar: PWA instalada, modo sin conexión y reducir movimiento. Mejora no urgente: mostrar la foto fija como póster mientras carga el vídeo (2-5 s en negro).
+
+
+### 2026-11-20T22:44:31.999Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Registrar subida de 3 MP4 a la biblioteca de producción
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-11-20T13:22:12.089Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** PR #17 (animaciones MP4 además de GIF) fusionado a main en 189e753 y desplegado en producción por Cloudflare Pages. Antes del merge: rama al día con main; 1104 pruebas, lint, tsc, build; prueba en Chromium con la demo del coach y los 3 MP4 oficiales (Goblet, RDL mancuernas, Elevación lateral): se suben tal cual sin recorte, insignia Vídeo, y en la ficha se reproducen solos, mudos, en bucle e inline con póster. Nota de novedades del coach aprobada por el dueño al pedir la publicación. Riesgos: no hubo prueba manual en iPhone/Android (el 206 por rangos está cubierto por pruebas); los 3 MP4 no se subieron a staging ni producción (sin credenciales de Cloudflare).
+- **Verificación:** npm test (1104); npm run lint; npx tsc -b; npm run build; e2e Chromium demo con 3 MP4
+- **Siguiente:** El coach sube los 3 MP4 en Biblioteca > ejercicio > Editar y lo comprueba en iPhone
+
+
+### 2026-11-20T13:20:10.063Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Fusionar PR #17 (animaciones MP4) a producción
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
+
+### 2026-11-20T03:03:38.638Z | claude-code | PUBLISH
+- **Estado:** complete
+- **Tarea:** Turno reclamado anteriormente.
+- **Cambios:** Animaciones en MP4 además de GIF implementadas en PR #17 (rama claude/animacion-mp4, borrador). Archivos: functions/lib/v2/{medios,bibliotecaDatos,bibliotecaApi}.ts, shared/v2/biblioteca.ts, src/componentes/ImagenConMovimiento.tsx, src/producto/{HojaEjercicio,BibliotecaCoach,servicioBiblioteca,notas-novedades}.ts(x), src/datos/videoAGif.ts, src/dominio/tipos.ts, src/nube/biblioteca.ts y pruebas. Riesgos: falta prueba manual en iPhone/Android (autoplay y 206); nota de novedades pendiente de aprobación; RecorridosDemo intermitente bajo carga.
+- **Verificación:** npm test (1104) en la rama; npm run lint; npx tsc -b; npm run build
+- **Siguiente:** Dueño prueba el preview de PR #17 en iPhone y Android y aprueba la nota; luego fusionar
+
+
+### 2026-11-20T02:55:33.466Z | claude-code | CLAIM
+- **Estado:** active
+- **Tarea:** Animaciones de ejercicios en MP4 además de GIF
+- **Cambios:** Pendientes.
+- **Verificación:** Árbol limpio y origin/main sincronizado antes de reclamar.
+- **Siguiente:** Implementar la tarea y ejecutar las comprobaciones del contrato.
+
 
 ### 2026-11-13T14:22:45.384Z | codex | PUBLISH
 - **Estado:** complete

@@ -47,7 +47,9 @@ describe('entrenar es un modo, no la pantalla de inicio', () => {
     const nav = APP.slice(APP.indexOf('<nav'))
     expect(nav).toContain('Navegación del cliente')
     expect(nav).toContain('NavLink')
-    expect(APP).not.toContain('!entrenando &&')
+    // Al entrenar sólo se esconde la cabecera de la pestaña, nunca la barra.
+    expect(APP).not.toMatch(/entrenando\s*&&\s*\(?\s*<nav/)
+    for (const m of APP.matchAll(/!entrenando && (<\w+)/g)) expect(m[1]).toBe('<header')
   })
 })
 
@@ -103,8 +105,9 @@ describe('el teclado encadena el registro', () => {
 
   it('los campos numéricos piden el teclado que corresponde', () => {
     // Decimal para el peso —2.5 lb por lado— y numérico para las reps.
-    expect(FILA).toContain('inputMode="decimal"')
-    expect(FILA).toContain('inputMode="numeric"')
+    expect(FILA).toContain("inputMode={decimales ? 'decimal' : 'numeric'}")
+    expect(FILA).toMatch(/valor=\{peso\}\s+decimales\s/)
+    expect(FILA).toContain('decimales={false}')
   })
 
   it('el campo que se teclea no baja de 16px, o iOS hace zoom al enfocarlo', () => {

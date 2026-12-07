@@ -14,8 +14,14 @@ import { useLocation, type Location } from 'react-router'
 
 export type Direccion = 'adelante' | 'atras' | 'lateral'
 
+type TransicionDeVista = {
+  readonly ready: Promise<void>
+  readonly updateCallbackDone: Promise<void>
+  readonly finished: Promise<void>
+}
+
 type DocumentoConTransiciones = Document & {
-  startViewTransition?: (actualizar: () => void) => { finished: Promise<void> }
+  startViewTransition?: (actualizar: () => void) => TransicionDeVista
 }
 
 function profundidad(ruta: string): number {
@@ -52,9 +58,21 @@ export function useMovimientoReducido(): boolean {
   return useSyncExternalStore(suscribirMovimiento, movimientoReducido, () => true)
 }
 
+/** La transición en curso: sólo ella puede quitar la dirección al terminar. */
+let transicionActual: TransicionDeVista | null = null
+
+const ignorar = () => {}
+
 /**
  * Cambia lo que se ve dentro de una transición. `actualizar` tiene que pintar
  * de forma síncrona (setState envuelto en flushSync lo hace).
+ *
+ * El navegador se salta una transición si empieza otra antes de que acabe o si
+ * la página está oculta, y entonces rechaza `ready` («AbortError: Transition
+ * was skipped», «InvalidStateError… hidden»). Es normal y el cambio se pinta
+ * igual, así que se captura: antes salía en la consola como «Uncaught (in
+ * promise)» en cada salto. `updateCallbackDone` no se captura: sólo falla si
+ * falla `actualizar`, y eso sí debe verse.
  */
 export function conTransicion(direccion: Direccion, actualizar: () => void) {
   const documento = document as DocumentoConTransiciones
@@ -64,7 +82,13 @@ export function conTransicion(direccion: Direccion, actualizar: () => void) {
   }
   document.documentElement.dataset.transicion = direccion
   const transicion = documento.startViewTransition(() => flushSync(actualizar))
-  void transicion.finished.finally(() => {
+  transicionActual = transicion
+  void transicion.ready.catch(ignorar)
+  void transicion.finished.catch(ignorar).finally(() => {
+    // Una transición saltada termina cuando la nueva ya ha puesto su dirección:
+    // borrarla aquí dejaba a la nueva sin su animación de avanzar o volver.
+    if (transicionActual !== transicion) return
+    transicionActual = null
     delete document.documentElement.dataset.transicion
   })
 }

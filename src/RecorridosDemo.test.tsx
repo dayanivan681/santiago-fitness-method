@@ -6,7 +6,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import { Onboarding } from "./producto/Onboarding";
 import { App } from "./App";
@@ -16,6 +16,15 @@ const tocar = async (nombre: string) =>
   fireEvent.click(await screen.findByRole("button", { name: nombre }));
 const ancla = (id: string) =>
   document.querySelector<HTMLElement>(`[data-tour="${id}"]`)!;
+/**
+ * App carga Coach y Cliente con `lazy`: sin esto, la primera prueba que los
+ * pinta paga dentro de su propio reloj la transformación en frío de casi toda la
+ * app, que con la suite entera en marcha es lo más lento del recorrido. Se
+ * cargan aquí, con su propio margen, y las pruebas sólo miden el recorrido.
+ */
+beforeAll(async () => {
+  await Promise.all([import("./producto/Coach"), import("./producto/Cliente")]);
+}, 60000);
 beforeEach(() => {
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 });
@@ -74,15 +83,13 @@ it("crea con revisión explícita, permite explorar, conserva persona y aísla V
   );
   await tocar("Crear cliente y publicar plan");
   /**
-   * Publicar es el paso más pesado de la suite: valida el alta, la guarda, crea
-   * el cliente y navega a su ficha. En aislado pasa siempre (10 de 10) y va
-   * sobrado; con la suite entera en marcha, y sin límite de workers, llega a
-   * agotar los 5 s de `asyncUtilTimeout` por falta de CPU, no porque nada esté
-   * roto. Margen propio para este paso en vez de subir el global de todos.
+   * Antes este paso llevaba 15 s de margen porque fallaba «por tiempo» de vez
+   * en cuando. No era falta de CPU: si el UUID del cliente nuevo acababa en 0,
+   * la insignia de pago de la demo no tenía estado, la lista del coach se iba a
+   * la pantalla de error y la espera agotaba su plazo. Arreglado en
+   * servicioSuscripciones.ts; el paso vuelve a la espera normal.
    */
-  await screen.findByText("Cliente creado. Su plan está listo.", undefined, {
-    timeout: 15000,
-  });
+  await screen.findByText("Cliente creado. Su plan está listo.");
   await tocar("Probar invitación");
   await screen.findByText(/Simulación: no se crea/);
   const id = window.location.pathname.split("/").at(-1)!;
@@ -111,8 +118,7 @@ it("crea con revisión explícita, permite explorar, conserva persona y aísla V
   expect(red).not.toHaveBeenCalled();
   expect(abrir).not.toHaveBeenCalled();
   expect(persistir).not.toHaveBeenCalled();
-  // 30 s: el recorrido entero más el margen propio del paso de publicar.
-}, 30000);
+});
 it("un error de publicación conserva el formulario sin confirmar éxito", async () => {
   const real = ServicioCoach.prototype.crear;
   const crear = vi

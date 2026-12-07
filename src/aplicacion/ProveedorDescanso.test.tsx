@@ -149,3 +149,19 @@ describe('cronómetro global', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 })
+
+describe('vibración al terminar el descanso', () => {
+  test('vibra una vez cuando el descanso llega a cero', () => {
+    const vibrate = vi.fn(() => true)
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
+    render(<Aplicacion segundos={5} />)
+    pulsar('Arrancar')
+    avanzar(3)
+    expect(vibrate).not.toHaveBeenCalled()
+    avanzar(4)
+    expect(vibrate).toHaveBeenCalledOnce()
+    avanzar(5)
+    expect(vibrate).toHaveBeenCalledOnce()
+    delete (navigator as { vibrate?: unknown }).vibrate
+  })
+})

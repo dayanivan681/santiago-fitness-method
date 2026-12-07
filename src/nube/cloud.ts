@@ -41,9 +41,19 @@ export let estadoNube = {
   /** El servidor rechazó escrituras por la suscripción (402). Lo local se conserva. */
   suscripcionInactiva: false,
 };
-export function estadoCambiar(parcial: Partial<typeof estadoNube>) {
+/**
+ * Sólo avisa si algo cambió: cada aviso vuelve a pintar la app y a repetir sus
+ * consultas, y la sincronización de cada 4 s casi siempre deja todo igual.
+ * Devuelve si hubo cambio.
+ */
+export function estadoCambiar(parcial: Partial<typeof estadoNube>): boolean {
+  const cambia = (Object.keys(parcial) as (keyof typeof estadoNube)[]).some(
+    (k) => estadoNube[k] !== parcial[k],
+  );
+  if (!cambia) return false;
   estadoNube = { ...estadoNube, ...parcial };
   notificar();
+  return true;
 }
 export class ClienteApi {
   base: string;
@@ -425,6 +435,9 @@ export class ConexionCloud {
   async sincronizar() {
     if (this.ocupado || this.cerrada || estadoNube.bloqueado) return;
     this.ocupado = true;
+    // Si la vuelta no trae nada nuevo no se avisa a la app: cada aviso la
+    // vuelve a pintar entera, y esto corre cada 4 s mientras se hace scroll.
+    let huboCambios = false;
     try {
       this.comprobarAcceso();
       const contexto = await this.api.pedir<Contexto>("/contexto");
@@ -434,6 +447,7 @@ export class ConexionCloud {
         contexto.entorno !== this.ctx.entorno
       )
         throw new ErrorAcceso();
+      if (JSON.stringify(contexto) !== JSON.stringify(this.ctx)) huboCambios = true;
       this.ctx = contexto;
       if (contexto.rol === "cliente")
         localStorage.setItem("sfm-v2-contexto", JSON.stringify(contexto));
@@ -470,6 +484,7 @@ export class ConexionCloud {
           break;
         }
         const r = respuesta.resultados[0];
+        huboCambios = true;
         await this.db.transaction("rw", this.db.tables, async () => {
           if (r.confirmacion) {
             await this.db.cola.delete(o.opId);
@@ -488,6 +503,7 @@ export class ConexionCloud {
           cursor: number;
           mas: boolean;
         }>(`/cambios?cursor=${cursor}`);
+        if (r.cambios.length) huboCambios = true;
         await this.db.transaction("rw", this.db.tables, async () => {
           for (const c of r.cambios) await this.aplicarCambio(c);
           await this.db.meta.put({ id: "cursor", valor: r.cursor });
@@ -530,6 +546,7 @@ export class ConexionCloud {
             "PATCH",
           );
         await this.db.meta.delete(fila.id);
+        huboCambios = true;
       }
       await this.actualizarBiblioteca();
       estadoCambiar({ conectado: true, mensaje: "", suscripcionInactiva });
@@ -556,6 +573,7 @@ export class ConexionCloud {
             .equals("conflicto")
             .count(),
         });
+      if (huboCambios) notificar();
       this.ocupado = false;
     }
   }

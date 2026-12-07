@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   EQUIPOS,
   EXPLICACION_MAX,
@@ -11,11 +11,12 @@ import {
 } from "../../shared/v2/biblioteca";
 import { CATALOGO_PDF, type FichaCatalogoPdf } from "../../shared/catalogo-pdf";
 import { reducirImagen } from "../datos/imagen";
-import { VIDEO_MAX_BYTES } from "../datos/videoAGif";
+import { leerMp4Preparado, MP4_DURACION_MAX_S, VIDEO_MAX_BYTES } from "../datos/videoAGif";
 import { RecortarVideo } from "./RecortarVideo";
 import { useBiblioteca } from "./contextoBiblioteca";
 import { ETIQUETA_EQUIPO, ETIQUETA_MUSCULO, OPCION_CARGA } from "./etiquetasBiblioteca";
 import { ErrorVisible, Hoja } from "./ui";
+import { coincideTexto, normalizarBusqueda } from "../logica/busqueda";
 
 const INCREMENTO_INICIAL = "5";
 const MAX_RESULTADOS_CATALOGO = 60;
@@ -135,7 +136,9 @@ export function HojaEjercicio({ editando, cerrar }: { editando?: EjercicioCoach;
 
 function Catalogo({ elegir, volver }: { elegir: (f: FichaCatalogoPdf) => void; volver: () => void }) {
   const [q, setQ] = useState("");
-  const coincidencias = CATALOGO_PDF.filter((f) => sinAcentos(f.nombre).includes(sinAcentos(q)));
+  // Bilingüe como la biblioteca: «squat» encuentra la ficha «Sentadilla…».
+  const termino = normalizarBusqueda(q);
+  const coincidencias = CATALOGO_PDF.filter((f) => coincideTexto(f.nombre, termino));
   return (
     <>
       <input
@@ -179,13 +182,16 @@ function Formulario({
   const [b, setB] = useState(inicial);
   const [foto, setFoto] = useState<Blob | null>(null);
   const [vista, setVista] = useState("");
-  // GIF elegido: se sube aparte; `foto` guarda su primer cuadro como imagen fija.
-  const [gif, setGif] = useState<Blob | null>(null);
+  // GIF o MP4 elegido: se sube aparte; `foto` guarda su primer cuadro como imagen fija.
+  const [animacion, setAnimacion] = useState<Blob | null>(null);
   // Vídeo elegido y aún sin convertir: se muestra el recorte en lugar del botón.
   const [video, setVideo] = useState<Blob | null>(null);
-  const [vistaGif, setVistaGif] = useState("");
+  const [vistaAnimacion, setVistaAnimacion] = useState("");
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
+  /** Lo que hace ahora el botón: guardar, subir la foto o el GIF. */
+  const [paso, setPaso] = useState("Guardando…");
+  const enCurso = useRef(false);
   // Si el ejercicio ya se creó y sólo falló la foto, un reintento no lo duplica.
   const [creado, setCreado] = useState<EjercicioCoach | null>(null);
   const existente = editando ?? creado ?? undefined;
@@ -203,12 +209,12 @@ function Formulario({
   }, [foto]);
 
   useEffect(() => {
-    if (!gif) return;
-    const url = URL.createObjectURL(gif);
+    if (!animacion) return;
+    const url = URL.createObjectURL(animacion);
     // oxlint-disable-next-line react/set-state-in-effect
-    setVistaGif(url);
+    setVistaAnimacion(url);
     return () => URL.revokeObjectURL(url);
-  }, [gif]);
+  }, [animacion]);
 
   async function elegirFoto(e: ChangeEvent<HTMLInputElement>) {
     const archivo = e.target.files?.[0];
@@ -217,6 +223,7 @@ function Formulario({
     if (archivo.type === "image/gif") return elegirGif(archivo);
     if (archivo.type.startsWith("video/")) {
       if (archivo.size > VIDEO_MAX_BYTES) return setError("El vídeo es demasiado grande. Graba solo unos segundos del ejercicio.");
+      if (archivo.type === "video/mp4" && (await elegirMp4(archivo))) return;
       setError("");
       return setVideo(archivo);
     }
@@ -229,8 +236,29 @@ function Formulario({
     if (lista.size > FOTO_MAX_BYTES) return setError("La foto pesa más de 5 MB. Elige otra.");
     setError("");
     setFoto(lista);
-    setGif(null);
-    setVistaGif("");
+    setAnimacion(null);
+    setVistaAnimacion("");
+  }
+
+  /**
+   * Un MP4 corto ya preparado se sube tal cual (más nítido y ligero que un GIF).
+   * Devuelve false si no es corto, pesa más de 5 MB o no se pudo leer: pasa por
+   * el recorte a GIF, como antes del PR #17 (antes un MP4 corto y pesado
+   * acababa en un error sin salida; bugs del 4 de diciembre).
+   */
+  async function elegirMp4(archivo: Blob): Promise<boolean> {
+    if (archivo.size > FOTO_MAX_BYTES) return false;
+    let leido: { duracion: number; fija: Blob };
+    try {
+      leido = await leerMp4Preparado(archivo);
+    } catch {
+      return false;
+    }
+    if (leido.duracion > MP4_DURACION_MAX_S) return false;
+    setError("");
+    setFoto(leido.fija);
+    setAnimacion(archivo);
+    return true;
   }
 
   /** Un GIF animado: el primer cuadro es la imagen fija de listas y miniaturas; el GIF, sólo para la ficha. */
@@ -242,7 +270,7 @@ function Formulario({
       return setError("No pudimos sacar una imagen fija de ese GIF. Prueba con otro.");
     setError("");
     setFoto(fija);
-    setGif(archivo);
+    setAnimacion(archivo);
   }
 
   async function guardar() {
@@ -270,7 +298,10 @@ function Formulario({
     });
     if (!datos.success) return setError(datos.error.issues.map((i) => i.message).join(" "));
     if (!servicio) return setError("La biblioteca no está disponible aquí.");
+    if (enCurso.current) return;
+    enCurso.current = true;
     setGuardando(true);
+    setPaso("Guardando…");
     let yaGuardado = false;
     try {
       let actual = existente;
@@ -282,24 +313,31 @@ function Formulario({
       }
       yaGuardado = true;
       if (!editando) setCreado(actual);
-      if (foto) actual = await servicio.subirFoto(actual.id, foto);
-      // El GIF va después de su imagen fija; una foto nueva sin GIF reemplaza a la animación anterior.
-      if (gif) await servicio.subirAnimacion(actual.id, gif);
+      if (foto) {
+        setPaso("Subiendo foto…");
+        actual = await servicio.subirFoto(actual.id, foto);
+      }
+      if (animacion) setPaso(animacion.type === "video/mp4" ? "Subiendo vídeo…" : "Subiendo GIF…");
+      // La animación va después de su imagen fija; una foto nueva sin animación reemplaza a la anterior.
+      if (animacion) await servicio.subirAnimacion(actual.id, animacion);
       else if (foto && actual.tieneAnimacion) await servicio.quitarAnimacion(actual.id);
-      await recargar();
+      // La lista se refresca detrás: el ejercicio ya está guardado.
+      void recargar().catch(() => {});
       terminar();
     } catch (e) {
       const aviso = yaGuardado && !editando ? " El ejercicio ya está guardado; vuelve a intentar para subir la foto o la animación." : "";
       setError((e as Error).message + aviso);
       if (yaGuardado) await recargar();
     } finally {
+      enCurso.current = false;
       setGuardando(false);
     }
   }
 
   const fotoActual = vista || (existente?.tieneFoto && servicio ? servicio.urlDeFoto(existente) : null);
-  // Una foto nueva sin GIF deja la animación anterior fuera de la vista previa: se quitará al guardar.
-  const animacionActual = vistaGif || (!foto && existente && servicio ? servicio.urlDeAnimacion(existente) : null);
+  // Una foto nueva sin animación deja la anterior fuera de la vista previa: se quitará al guardar.
+  const animacionActual = vistaAnimacion || (!foto && existente && servicio ? servicio.urlDeAnimacion(existente) : null);
+  const animacionEsVideo = animacion ? animacion.type === "video/mp4" : existente?.formatoAnimacion === "mp4";
   return (
     <form
       className="sfm-form"
@@ -409,7 +447,11 @@ function Formulario({
         <small className="sfm-hint">Puede ser una foto, un GIF o un vídeo corto: la app lo convierte en movimiento.</small>
         {animacionActual ? (
           <span className="sfm-vista-animacion">
-            <img className="sfm-exercise-thumb" src={animacionActual} alt="Animación elegida" />
+            {animacionEsVideo ? (
+              <video className="sfm-exercise-thumb" src={animacionActual} aria-label="Animación elegida" autoPlay muted loop playsInline />
+            ) : (
+              <img className="sfm-exercise-thumb" src={animacionActual} alt="Animación elegida" />
+            )}
             <span className="sfm-insignia-gif">Animación</span>
           </span>
         ) : (
@@ -428,13 +470,13 @@ function Formulario({
           cancelar={() => setVideo(null)}
           listo={({ gif: nuevoGif, fija }) => {
             setFoto(fija);
-            setGif(nuevoGif);
+            setAnimacion(nuevoGif);
             setVideo(null);
           }}
         />
       )}
-      <button className="sfm-primary" type="submit" disabled={guardando}>
-        {guardando ? "Guardando…" : editando ? "Guardar cambios" : "Añadir a mi biblioteca"}
+      <button className={guardando ? "sfm-primary boton-trabajando" : "sfm-primary"} type="submit" disabled={guardando} aria-busy={guardando}>
+        {guardando ? paso : editando ? "Guardar cambios" : "Añadir a mi biblioteca"}
       </button>
       {volver ? (
         <button className="sfm-secondary" type="button" onClick={volver}>Volver</button>

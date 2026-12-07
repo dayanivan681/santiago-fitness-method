@@ -4,7 +4,7 @@
  * reps, RIR, descanso, mejor referencia y última sesión) y §19 (nada se pierde).
  */
 
-import { ejercicioMasReciente } from '../logica/progresoGrafica'
+import { ejercicioMasReciente, ejercicioPrincipal } from '../logica/progresoGrafica'
 import { useMemoria, type Memoria } from './memoria'
 import { useLiveQuery } from '../nube/eventos'
 import { derivarReferencias, type SerieConFecha } from '../datos/referencias'
@@ -36,8 +36,16 @@ export interface DatosHistorial {
   readonly sesiones: readonly SesionDelHistorial[]
 }
 
-/** `memoriaEjercicio` conserva el filtro al salir y volver a Historial. */
-export function useHistorial(repositorio: Repositorio, memoriaEjercicio?: Memoria<string | null>) {
+/**
+ * `memoriaEjercicio` conserva el filtro al salir y volver a Historial.
+ * `abrirEn` decide el ejercicio sin elección: el último entrenado (Historial)
+ * o el principal que más ha progresado (resumen de Progreso, como el boceto).
+ */
+export function useHistorial(
+  repositorio: Repositorio,
+  memoriaEjercicio?: Memoria<string | null>,
+  abrirEn: 'reciente' | 'principal' = 'reciente',
+) {
   const propia = useMemoria<string | null>(null)
   const { valor: ejercicioIdElegido, recordar: elegirEjercicio } = memoriaEjercicio ?? propia
 
@@ -56,11 +64,11 @@ export function useHistorial(repositorio: Repositorio, memoriaEjercicio?: Memori
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
 
     // Sin elección, se abre en el último ejercicio entrenado; los chips siguen en orden alfabético.
-    const recienteId = ejercicioIdElegido
-      ? undefined
-      : ejercicioMasReciente(
-          [...(await repositorio.historialDeEjercicios(participante.id, ids)).values()].flat(),
-        )
+    const todo = ejercicioIdElegido ? undefined : await repositorio.historialDeEjercicios(participante.id, ids)
+    const recienteId = todo
+      ? (abrirEn === 'principal' ? ejercicioPrincipal(plantillas, todo, new Map(ejercicios.map((e) => [e.id, e]))) : undefined) ??
+        ejercicioMasReciente([...todo.values()].flat())
+      : undefined
     const ejercicio =
       entrenados.find((e) => e.id === (ejercicioIdElegido ?? recienteId)) ?? entrenados[0]
     if (!ejercicio) return { entrenados, sesiones: [] }
@@ -86,7 +94,7 @@ export function useHistorial(repositorio: Repositorio, memoriaEjercicio?: Memori
       referencias: derivarReferencias(ejercicio.id, historial, ejercicio, rango),
       sesiones: agruparPorFecha(historial, cerradas, diaPorFecha),
     }
-  }, [repositorio, ejercicioIdElegido])
+  }, [repositorio, ejercicioIdElegido, abrirEn])
 
   /**
    * Corregir una serie de una sesión ya cerrada.
