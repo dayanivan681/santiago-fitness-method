@@ -1,13 +1,13 @@
 # Tablero del orquestador · Santiago Fitness Method
 
-Actualizado: 2026-12-07. Lo lleva **SFM · Orquestador**, una sesión independiente que coordina el grupo Santiago Fitness.
+Actualizado: 2026-12-08. Lo lleva **SFM · Orquestador**, una sesión independiente que coordina el grupo Santiago Fitness.
 Este archivo no lleva commit sin el sí del dueño.
 
 ## Resumen
 
 | Sesión | Dónde | Estado | Espera del dueño |
 | --- | --- | --- | --- |
-| Build | Mac (worktree propio) | **Semana en números en producción (2026-12-07).** PR #28 fusionada en main (bd3b335) con el sí del dueño: cada cliente dice «Faltan N · quedan D días» o «Semana completa», con la hora de Puerto Rico; se quitaron «Va tarde» y «Al ritmo». «Revisión» y Cloudflare en verde; el Orquestador lo comprobó en producción. Antes: rediseño en producción el 2026-12-06 (PR #25, 9a725e0) y revisión automática en GitHub fusionada (PR #26, 8596498). Libre | Decidir el aviso «Desliza a los lados» en el Duo cerrado; prueba del dueño en su teléfono |
+| Build | Mac (worktree propio) | **Semana en números en producción (2026-12-07).** PR #28 fusionada en main (bd3b335) con el sí del dueño: cada cliente dice «Faltan N · quedan D días» o «Semana completa», con la hora de Puerto Rico; se quitaron «Va tarde» y «Al ritmo». «Revisión» y Cloudflare en verde; el Orquestador lo comprobó en producción. Antes: rediseño en producción el 2026-12-06 (PR #25, 9a725e0) y revisión automática en GitHub fusionada (PR #26, 8596498). Libre | Prueba del dueño en su teléfono (opcional) |
 | Gifs (nuevo, bajo el orquestador) | Mac, carpeta principal | Libre | Visto bueno del Goblet pro y del Low-Bar |
 | Gifs viejo | Mac | Archivada | — |
 | SFM · Local (antiguo) · Goblet pro y design system | Mac | Archivada | — |
@@ -203,6 +203,10 @@ Cada cambio sube estos escalones en orden. Si uno falla, no se pasa al siguiente
   - Se quitaron «Va tarde», «Al día» (de la semana) y el anillo «Al ritmo». La semana va de lunes a domingo con la hora de Puerto Rico, en el servidor y en el teléfono.
   - QA en staging en verde (undécima vuelta de `QA-2026-12-05-rediseno.md`). Fusionada con el sí del dueño (bd3b335). «Revisión» y Cloudflare en verde, y comprobada en producción.
   - Nota de coach «La semana de cada cliente, en números», aprobada por el dueño. Santiago la verá una vez al abrir su panel real.
+- **2026-12-08, iPhone Duo:** el Duo es el teléfono del dueño. Las revisiones en él (incluido el aviso «Desliza a los lados» con el Duo cerrado) eran para su aparato, no un pedido.
+  - La app no usa la barra vertical del Duo (la franja derecha con la hora y los botones). Una app web no puede: iOS 27.1 solo deja poner botones ahí a las apps nativas, y la web solo recibe el margen para no quedar debajo.
+  - Alternativas descartadas por ahora: un menú lateral propio en pantallas anchas, o envolver la web en una app nativa de la App Store.
+  - El dueño eligió «Dejarlo así». No se vuelve a proponer salvo que el dueño lo pida.
 
 ## Pendientes del dueño
 - ~~Aprobar el aviso de novedades para clientes del rediseño y decidir si Build construye el área de clientes del boceto~~ (publicado con el rediseño el 2026-12-06).
@@ -213,5 +217,6 @@ Cada cambio sube estos escalones en orden. Si uno falla, no se pasa al siguiente
 4. ~~Subir los 3 MP4~~ (hecho) y ~~verlos en la app~~ (verificado en simulador de iPhone el 2026-11-20). El dueño lo comprobó en su iPhone real y está bien. Falta la app instalada, el modo sin conexión y «reducir movimiento».
    El Lateral Raise no era un fallo: la ficha del coach se llama «Dumbbell Lateral Raise»; la fija «Elevación lateral con mancuernas» sigue con su GIF.
 5. ~~Registrar la subida en `docs/HANDOFF.md`~~: hecho en `d65dafd`.
-6. Decisiones abiertas: el aviso «Desliza a los lados» en el Duo cerrado, FitForge, las llaves de prueba de Stripe, los extras de Higgsfield y el color de la gráfica de progreso.
+6. Decisiones abiertas: FitForge, las llaves de prueba de Stripe, los extras de Higgsfield y el color de la gráfica de progreso.
+   ~~El aviso «Desliza a los lados» en el Duo cerrado~~: no era un pedido (2026-12-08, ver Diseño).
 7. Probar la semana en números en su teléfono (opcional).
